@@ -62,6 +62,11 @@ def main():
             if "$%s$" % a not in kv.get("definition", ""):
                 problems.append("macro %s: arg %s unused" % (stanza, a))
     texts = [("macro " + s, kv.get("definition", "")) for s, kv in macros.items()]
+    # eval's '.' concatenation next to a digit lexes as a decimal (".30" or "30."), so a
+    # macro expanding to a number must not be concatenated directly: wrap it in tostring().
+    for where, text in texts + [("search " + s, kv.get("search", "")) for s, kv in saved.items()]:
+        if re.search(r'"\s*\.\s*`|`\s*\.\s*"', text):
+            problems.append("%s: concatenation directly against a macro; use tostring(`...`)" % where)
     texts += [("search " + s, kv.get("search", "")) for s, kv in saved.items()]
     for where, text in texts:
         for name, args in MACRO_REF.findall(text):
@@ -75,6 +80,9 @@ def main():
         if stanza == "default":
             continue
         fields = [f.strip() for f in kv.get("fields_list", "").split(",") if f.strip()]
+        mm = kv.get("max_matches")
+        if mm is not None and not (mm.isdigit() and 1 <= int(mm) <= 1000):
+            problems.append("transform %s: max_matches must be 1..1000 (Splunk ignores %s)" % (stanza, mm))
         if kv.get("external_type") == "kvstore":
             coll = kv.get("collection")
             if coll not in collections:
@@ -88,6 +96,23 @@ def main():
             path = os.path.join(APP, "lookups", kv["filename"])
             if not os.path.exists(path):
                 problems.append("transform %s: missing %s" % (stanza, kv["filename"]))
+    # Splunk prepends "search " to a saved search that does not begin with "|", so a search
+    # that starts with a macro expanding to a generating command fails at dispatch.
+    def head(text, depth=0):
+        text = text.lstrip()
+        m = re.match(r"`([A-Za-z0-9_]+)(?:\(([^`]*)\))?`", text)
+        if m and depth < 10:
+            kv = defined.get((m.group(1), len(split_args(m.group(2))) if m.group(2) else 0))
+            if kv:
+                return head(kv.get("definition", ""), depth + 1)
+        return text
+    for s_name, kv in saved.items():
+        text = kv.get("search", "").lstrip()
+        if text.startswith("`") and re.match(r"(\||(inputlookup|rest|makeresults|tstats|search)\b)", head(text)):
+            problems.append("search %s starts with a macro that expands to a generating command; write | `macro`" % s_name)
+    for stanza, kv in macros.items():
+        if stanza.startswith("uf_installed_inventory") and kv.get("definition", "").lstrip().startswith("|"):
+            problems.append("macro %s: inventory adapters must not start with a pipe" % stanza)
     # outputlookup field sets must be within fields_list
     for s, kv in saved.items():
         text = kv.get("search", "")

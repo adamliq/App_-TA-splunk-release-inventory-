@@ -21,6 +21,13 @@
 - Collector health for expected inputs (missed intervals and stopped HF), unreconciled manifests, the advisory review queue, the smoke test, the compliance report and the advisory match detail.
 - Inventory adapters: synthetic fixture (default), indexer `tcpin_connections` metrics, and Deployment Server REST. Upstream field names must be verified.
 
+### Fixed after a local Splunk Enterprise 10.6.2.5 run
+- `uf_support_warning` no longer concatenates a numeric macro directly (`.30` lexed as a decimal and broke the Compliance report).
+- The Compliance report and Advisory matches detail start with ``| `uf_installed_inventory` ``; inventory adapters carry no leading pipe.
+- `uf_release_advisories` `max_matches` is 1000, Splunk's maximum.
+- Saved searches open in the statistics view.
+- `tools/check_knowledge.py` now flags all four classes of defect.
+
 ### Engineering
 - 125 offline tests: local TLS server with a strict-X.509 CA, real CONNECT proxy, protocol round-trips, labelled compliance fixtures, and packaging.
 - Reproducible `.spl` build with packaged-configuration verification, `SHA256SUMS` and `release-manifest.json`.

@@ -8,8 +8,8 @@
 | Splunk Enterprise HF 10.2+ (Python 3.13) | `python.required = 3.13` | Expected | Inputs set `python.required` and `python.version = python3`. AppInspect 4.4.0 cloud checks pass. |
 | Splunk Enterprise HF 9.x (Python 3.9) | `python.version = python3` | Expected | `python.required` is ignored on releases that predate it; the code needs only 3.7+. Run `btool inputs list --debug` to confirm. |
 | Splunk Cloud Victoria search tier | search app only | Unverified | AppInspect `cloud` tag: 0 failures. Cloud vetting has **not** been submitted. |
-| KV Store | collections + lookups | Unverified | Static cross-reference passes (`tools/check_knowledge.py`); not run on a search head. |
-| SPL `printf("%05d")`, `mvmap`, `in()` | Splunk 8.0+ eval functions | Unverified | Used by sort-key and advisory macros; confirm on the target stack. |
+| KV Store | collections + lookups | Verified (single instance) | Writers and lookups ran on local Splunk Enterprise 10.6.2.5 as `admin`. Role permissions on Cloud are unverified. |
+| SPL `printf("%05d")`, `mvmap`, `in()` | Splunk 8.0+ eval functions | Verified on 10.6.2.5 | Sort keys and advisory matching produce the expected results; confirm on the Cloud stack version. |
 | Enterprise proxy (HTTP CONNECT) | explicit `http://` proxy, Basic auth optional | Verified | Real CONNECT proxy in tests (Basic auth, 407 path). Live TLS-inspecting proxy with added root CA reached all sources (see source evidence). |
 | TLS inspection root (Zscaler-style) | `ca_bundle` added to system trust | Verified | Local CA tests. Python 3.13 strict X.509 requires the root to carry keyUsage. |
 | HF OS | Linux (`fcntl` locks) | Verified | Windows uses an `msvcrt` lock fallback: **untested**. |

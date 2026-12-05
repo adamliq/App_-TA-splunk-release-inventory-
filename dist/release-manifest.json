@@ -10,10 +10,10 @@
     },
     {
       "app": "splunk_release_inventory_search",
-      "bytes": 10916,
+      "bytes": 11027,
       "file": "splunk_release_inventory_search-1.0.0.spl",
       "file_count": 10,
-      "sha256": "d1e6d8cb5e98bd0857e7b139ca83bfe42375d86d442a8faf2a96daca6390f78d",
+      "sha256": "2e0fb13e97dd94235d4b08da16c2c2f95d0cc5b2b2fdd538593e5750b880eefd",
       "verification_problems": []
     }
   ],

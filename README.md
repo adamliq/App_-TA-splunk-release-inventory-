@@ -72,8 +72,9 @@ The collector uses only the Python standard library (minimum Python 3.7, checked
 - [Source evidence](docs/source-evidence.md): live discovery results and what must still be confirmed from the HF.
 - [Validation record](docs/validation-record.md): tests, AppInspect, and checks that are blocked or untested.
 - [Sample events](docs/sample-events/)
+- [Screenshots](docs/screenshots/) from the local Splunk run
 - [CHANGELOG](CHANGELOG.md)
 
 ## Status
 
-This is a 1.0.0 build with a full offline test suite and AppInspect results. **It has not been deployed.** Splunk Cloud vetting, the HF end-to-end run, the scheduled SPL on a live search head and full advisory coverage are **not** claimed. See the [validation record](docs/validation-record.md) for the remaining items.
+This is a 1.0.0 build with a full offline test suite and AppInspect results. Both packages were installed and run on a **local single-instance** Splunk Enterprise 10.6.2.5 trial against the live vendor sources ([screenshots](docs/screenshots/)). **It has not been deployed** to an HF or Splunk Cloud. Splunk Cloud vetting, the HF end-to-end run, the scheduled SPL on a live search head and full advisory coverage are **not** claimed. See the [validation record](docs/validation-record.md) for the remaining items.
