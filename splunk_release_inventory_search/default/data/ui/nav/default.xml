@@ -1,0 +1,10 @@
+<nav search_view="search">
+  <view name="search" default="true" />
+  <collection label="UF Release Inventory">
+    <saved name="uf_release - Compliance report" />
+    <saved name="uf_release - Advisory matches detail" />
+    <saved name="uf_release - Collector health" />
+    <saved name="uf_release - Smoke test" />
+  </collection>
+  <view name="reports" />
+</nav>

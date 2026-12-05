@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC FIXTURE: imitates the advisory RSS feed -->
+<rss version="2.0"><channel>
+<title>Splunk Security Advisories</title>
+<link>https://advisory.splunk.com/</link>
+<item><title>SVD-2099-0101 UF Windows privilege escalation</title><link>https://advisory.splunk.com/advisories/SVD-2099-0101</link><pubDate>Tue, 06 Jan 2099 17:00:00 +0000</pubDate></item>
+<item><title>SVD-2099-0102 Enterprise only</title><link>https://advisory.splunk.com/advisories/SVD-2099-0102?utm=x</link><pubDate>Tue, 06 Jan 2099 17:00:00 +0000</pubDate></item>
+<item><title>SVD-2099-0103 ambiguous</title><link>https://advisory.splunk.com/advisories/SVD-2099-0103</link><pubDate>Tue, 06 Jan 2099 17:00:00 +0000</pubDate></item>
+<item><title>Off-site link</title><link>https://evil.example/advisories/SVD-2099-0999</link><pubDate>Tue, 06 Jan 2099 17:00:00 +0000</pubDate></item>
+</channel></rss>

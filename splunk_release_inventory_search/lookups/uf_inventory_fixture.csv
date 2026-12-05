@@ -1,0 +1,10 @@
+client_guid,hostname,product,installed_version,build,os,arch,package_type,deployment_ring,last_phone_home
+00000000-0000-0000-0000-000000000001,synthetic-lnx-01,splunkforwarder,10.6.2.5,b07ce3b48d58,linux,x86_64,tgz,prod,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000002,synthetic-lnx-02,splunkforwarder,10.2.11,7777dddd8888,linux,x86_64,tgz,prod,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000003,synthetic-lnx-03,splunkforwarder,10.2.9,5555cccc6666,linux,x86_64,tgz,prod,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000004,synthetic-lnx-04,splunkforwarder,10.7.0,abcabcabcabc,linux,x86_64,tgz,pilot,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000005,synthetic-unk-05,splunkforwarder,10.6.2.5,b07ce3b48d58,linux,,tgz,prod,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000006,synthetic-lnx-06,splunkforwarder,10.6.2.5,b07ce3b48d58,linux,x86_64,tgz,prod,2027-05-01T00:00:00Z
+00000000-0000-0000-0000-000000000007,synthetic-win-07,splunkforwarder,10.6.2.5,b07ce3b48d58,windows,x86_64,msi,pilot,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000008,synthetic-win-08,splunkforwarder,10.2.9,5555cccc6666,windows,x86_64,msi,prod,2027-08-01T00:00:00Z
+00000000-0000-0000-0000-000000000009,synthetic-lnx-09,splunkforwarder,10.6.2.5,b07ce3b48d58,linux,x86_64,,prod,2027-08-01T00:00:00Z

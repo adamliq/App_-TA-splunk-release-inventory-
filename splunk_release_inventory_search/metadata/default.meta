@@ -1,0 +1,47 @@
+# Report users: read only.  Writers: admins plus the role that owns the
+# scheduled writer searches (create role uf_release_writer and assign the
+# service account that owns those searches).
+
+[]
+access = read : [ * ], write : [ admin, sc_admin ]
+export = none
+
+[props]
+export = system
+
+[transforms]
+access = read : [ * ], write : [ admin, sc_admin ]
+export = system
+
+[macros]
+export = system
+
+[savedsearches]
+access = read : [ * ], write : [ admin, sc_admin ]
+
+[collections/uf_release_catalogue]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_writer ]
+
+[collections/uf_release_active]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_writer ]
+
+[collections/uf_release_latest]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_writer ]
+
+[collections/uf_release_lifecycle]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_writer ]
+
+[collections/uf_release_advisories]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_writer ]
+
+# Approvals are organisation managed and never written by collector searches.
+[collections/uf_release_approvals]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_approver ]
+
+[lookups]
+access = read : [ * ], write : [ admin, sc_admin ]
+export = system
+
+# Review decisions are organisation managed (decision = not_applicable | applicable).
+[collections/uf_release_review_decisions]
+access = read : [ * ], write : [ admin, sc_admin, uf_release_approver ]
