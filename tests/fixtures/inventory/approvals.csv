@@ -1,0 +1,4 @@
+os,arch,package_type,deployment_ring,approved_version,expiry,approver
+linux,x86_64,tgz,prod,10.6.2.5,2027-12-31,synthetic-approver
+linux,x86_64,*,prod,10.6.2.5,2027-12-31,synthetic-approver
+windows,x86_64,msi,pilot,10.2.11,2027-12-31,synthetic-approver

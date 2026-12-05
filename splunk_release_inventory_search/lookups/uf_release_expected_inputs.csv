@@ -1,0 +1,5 @@
+collector_id,source_id,interval_seconds,enabled
+CHANGE_ME_designated_hf,current,21600,0
+CHANGE_ME_designated_hf,previous,86400,0
+CHANGE_ME_designated_hf,lifecycle,86400,0
+CHANGE_ME_designated_hf,advisories,21600,0

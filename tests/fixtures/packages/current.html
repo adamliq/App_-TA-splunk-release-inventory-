@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- SYNTHETIC FIXTURE: imitates the current UF download page -->
+<html><head><title>Download Universal Forwarder</title>
+<script>var cfg = {"pkgs":["https:\/\/download.splunk.com\/products\/universalforwarder\/releases\/10.6.2.5\/linux\/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz"]};</script>
+</head><body>
+<h1>Universal Forwarder</h1>
+<div class="tab" data-platform="Windows">
+  <a href="#" data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/windows/splunkforwarder-10.6.2.5-b07ce3b48d58-windows-x64.msi" data-sha512="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/windows/splunkforwarder-10.6.2.5-b07ce3b48d58-windows-x64.msi.sha512">64-bit</a>
+  <pre>wget -O splunkforwarder.msi "https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/windows/splunkforwarder-10.6.2.5-b07ce3b48d58-windows-x64.msi"</pre>
+  <a href="#" data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/windows/splunkforwarder-10.6.2.5-a1b2c3d4e5f6-windows-x86.msi?utm_source=page#top">32-bit</a>
+</div>
+<div class="tab" data-platform="Linux">
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz">tgz</a>
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58.x86_64.rpm">rpm</a>
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.deb">deb</a>
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-Linux-aarch64.tgz">arm tgz</a>
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58.aarch64.rpm">arm rpm</a>
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz.asc">sig</a>
+  <p>wget -O splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz &quot;https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz&quot;</p>
+</div>
+<div class="tab" data-platform="Mac">
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/osx/splunkforwarder-10.6.2.5-b07ce3b48d58-darwin-universal2.tgz">universal</a>
+  <a data-link="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/osx/splunkforwarder-10.6.2.5-b07ce3b48d58-darwin-intel.dmg">intel</a>
+</div>
+<!-- hostile / malformed candidates -->
+<a href="https://download.splunk.com.evil.example/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz">phish</a>
+<a href="http://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz">plain http</a>
+<a href="https://user:pw@download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-amd64.tgz">userinfo</a>
+<a href="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.4-b07ce3b48d58-linux-amd64.tgz">version mismatch</a>
+<a href="https://download.splunk.com/products/universalforwarder/releases/10.6.2.5/linux/splunkforwarder-10.6.2.5-b07ce3b48d58-linux-x86-amd64.tgz">ambiguous arch</a>
+<a href="https://download.splunk.com/products/splunk/releases/10.6.2/linux/splunk-10.6.2-abcdef123456-linux-amd64.tgz">enterprise</a>
+</body></html>

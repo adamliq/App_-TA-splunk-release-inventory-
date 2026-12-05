@@ -1,0 +1,10 @@
+case,client_guid,advertised_currency,branch_currency,support_phase,advisory_match_count,advisory_status,approval_status,evidence_freshness,recommendation
+current,00000000-0000-0000-0000-000000000001,current,current,normal,0,needs_review,approved,fresh,none
+branch_current,00000000-0000-0000-0000-000000000002,behind,current,p3_only,0,none_found,unapproved,fresh,upgrade_available
+behind_with_advisory,00000000-0000-0000-0000-000000000003,behind,behind,p3_only,1,matched,unapproved,fresh,upgrade_available
+ahead,00000000-0000-0000-0000-000000000004,ahead_unverified,unknown,unknown,0,none_found,no_approval_record,fresh,review
+unknown_arch,00000000-0000-0000-0000-000000000005,unknown,unknown,normal,0,needs_review,no_approval_record,fresh,review
+stale_client,00000000-0000-0000-0000-000000000006,current,current,normal,0,needs_review,approved,stale_client,none
+unapproved_current,00000000-0000-0000-0000-000000000007,current,current,normal,0,needs_review,unapproved,fresh,none
+multiple_advisories,00000000-0000-0000-0000-000000000008,behind,behind,p3_only,2,matched,no_approval_record,fresh,upgrade_available
+unknown_package_type,00000000-0000-0000-0000-000000000009,current,current,normal,0,needs_review,approved,fresh,none
