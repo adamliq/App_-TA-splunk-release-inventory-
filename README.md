@@ -49,7 +49,7 @@ TA-splunk-release-inventory/        HF add-on (bin/, default/, README/*.spec, me
   bin/release_inventory/            http_client, packages, lifecycle, advisories, versions, state, events,
                                     collectors, modinput, config, htmlblocks, log, compliance (reference)
 splunk_release_inventory_search/    search-tier app (props, collections, transforms, macros, savedsearches)
-tests/{fixtures,unit,integration}/  offline, synthetic fixtures; 120+ tests
+tests/{fixtures,unit,integration}/  offline, synthetic fixtures; 125 tests
 tools/                              build.py, check_knowledge.py, source_discovery.py, sample_events.py
 docs/                               runbook, compatibility, source evidence, validation record, sample events
 ```

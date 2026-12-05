@@ -22,6 +22,6 @@
 - Inventory adapters: synthetic fixture (default), indexer `tcpin_connections` metrics, and Deployment Server REST. Upstream field names must be verified.
 
 ### Engineering
-- 120+ offline tests: local TLS server with a strict-X.509 CA, real CONNECT proxy, protocol round-trips, labelled compliance fixtures, and packaging.
+- 125 offline tests: local TLS server with a strict-X.509 CA, real CONNECT proxy, protocol round-trips, labelled compliance fixtures, and packaging.
 - Reproducible `.spl` build with packaged-configuration verification, `SHA256SUMS` and `release-manifest.json`.
 - `tools/source_discovery.py` for stage-1 evidence capture from the HF.
