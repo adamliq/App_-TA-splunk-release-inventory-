@@ -18,7 +18,7 @@ AppInspect warnings, accepted:
 
 An earlier TA iteration failed `check_modular_inputs_python_required`. It is fixed by setting both `python.required = 3.13` and `python.version = python3`.
 
-## Test results — `python3 -m pytest -q tests`: **125 passed**
+## Test results — `python3 -m pytest -q tests`: **154 passed**
 
 | Build stage | Required proof | Covered by | Result |
 |---|---|---|---|
@@ -37,27 +37,38 @@ Additional evidence:
 
 ## Local Splunk run
 
-A throwaway `splunk/splunk` container (Splunk Enterprise **10.6.2.5**, trial licence, single instance, network via this build container's TLS-inspecting egress proxy, with its root in `ca_bundle` and a `[proxy:corporate]` profile) was used to install both packages as built.
+A throwaway `splunk/splunk` container (Splunk Enterprise **10.6.2.5**, trial licence, single instance) was used twice on 2026-12-05. Outbound traffic went through this build container's TLS-inspecting egress proxy, with its root in `ca_bundle` and an unauthenticated `[proxy:corporate]` profile. The second run started from a **fresh container**, installed the packages, then **upgraded both in place** to the final build and ran `tools/e2e_splunk.py`. Final result: every check passes (51 search-tier, rollback and permission checks in the last pass, plus the collection and scheduler checks in the passes before it). The only failures along the way were the CDN refusals described below.
 
 | Check | Result |
 |---|---|
-| Install both `.spl` files, `btool check` | Clean |
+| Fresh install of both `.spl` files, `btool check`, in-place upgrade | Clean |
 | Scheme registration and Settings > Data inputs forms | All four inputs listed and editable ([screenshots](screenshots/)) |
 | REST validation | Unknown `proxy_profile` and `timeout_seconds=0` rejected |
-| `uf_current` / `uf_previous` | success: 21 / 1,591 packages indexed |
-| `uf_lifecycle` | First run `failed` with `access_denied` (HTTP 403 from the CDN), keeping no data. The retry succeeded: 23 UF branches. This confirms that the failure path publishes only a health event. |
-| `uf_advisories` | success: 340 bulletins, 60 rules, 10 review records, `backfill_complete=true` |
-| Writer searches | Activate 4 sources; catalogue 1,612; latest 134 (0 ambiguous, 0 historical-above-advertised); lifecycle 23; advisories 70 |
+| `uf_current` / `uf_previous` | success: 21 / 1,591 packages. Later runs: HTTP 304, `unchanged`, no new snapshot |
+| `uf_lifecycle` | success: 23 UF branches (after CDN refusals, see below) |
+| `uf_advisories` | success: 340 bulletins, 60 rules, 10 review records, `backfill_complete=true`; later runs 304 with nothing pending |
+| Failure path | A CDN refusal (HTTP 403, `access_denied`) published only a failed health event; lookups and generations were untouched and Collector health flagged the source until it recovered |
+| Writer searches, run twice | Activate 4 sources; catalogue 1,612 = distinct indexed packages; latest 134 (0 ambiguous); lifecycle 23; advisories 70; no warnings; second round idempotent |
+| Reports | Unreconciled manifests empty; Collector health empty when all sources are healthy; Compliance report one row per fixture client, never a downgrade, unknown architecture stays unknown |
+| SPL version logic | Numeric ordering; `10.6.2` = `10.6.2.0`; invalid version gives null |
 | Advisory matching (`mvmap`, `printf("%05d")`) | 9.0.0 matches 5 advisories; 9.4.18 and 10.6.2.5 match none |
+| Rollback | No-op without a previous generation. With a seeded previous generation: swap and pin, Activate does not re-promote, unpin restores the newest generation; approvals untouched. (The sources did not change between runs, so no real second generation existed.) |
+| Role permissions | Reader: reads lookups and runs the Compliance report, cannot write. `uf_release_writer`: writes catalogue lookups, not approvals. `uf_release_approver`: writes approvals, not catalogue lookups |
+| Scheduler | With the scheduled searches enabled, Splunk's scheduler ran Activate generations, Build catalogue, Prune catalogue, Build latest and Build lifecycle on their cron schedules with status `success` |
 
-Defects found **only** by running on Splunk, now fixed and guarded by `tools/check_knowledge.py`:
+**Vendor CDN refusals.** During the day the CDN in front of `www.splunk.com` intermittently answered HTTP 403 to this sandbox for the support-policy page and, after repeated test runs, for the download page too. The collector handled each refusal as designed. Whether the designated HF's egress sees the same must be checked in build stage 1; see the runbook recovery table.
 
-1. `uf_support_warning`: `"within_".30."_days"` lexes `.30` as a decimal, which broke the Compliance report (`Expected )`). The fix uses `tostring()`.
-2. Compliance report and Advisory matches detail began with a macro that expanded to `| inputlookup`. Splunk prepends `search` to such saved searches, so both failed at dispatch. They now start with ``| `uf_installed_inventory` ``, and adapters carry no leading pipe.
-3. `max_matches = 10000` on `uf_release_advisories` exceeds Splunk's limit (1000) and was ignored with a warning. It is now 1000.
+Defects found **only** by running on Splunk, now fixed and guarded by `tools/check_knowledge.py` or `tools/e2e_splunk.py`:
+
+1. `uf_support_warning`: `"within_".30."_days"` lexes `.30` as a decimal, which broke the Compliance report. The fix uses `tostring()`.
+2. Compliance report, Advisory matches detail and the rollback/unpin macros began with `| inputlookup` inside a macro. Splunk prepends `search` to a search that does not start with a pipe, so they failed. Callers now write ``| `macro` `` and no macro starts with a pipe.
+3. `max_matches = 10000` on `uf_release_advisories` exceeds Splunk's limit (1000) and was ignored. It is now 1000, and a rule set at the limit gives advisory status `unknown`.
 4. Reports opened as a meaningless chart. The app now defaults to the statistics view.
+5. JSON `null` arrives at search time as the string `"null"`. Build advisories stored it for severity and CVSS fields and logged a KV Store warning. The writers now clear it.
 
-Not shown by this run: a separate HF forwarding to a Cloud search tier, the enterprise proxy, SHC/Cloud KV permissions with the `uf_release_writer` and `uf_release_approver` roles (the run used `admin`), and scheduled (rather than dispatched) execution.
+Defects found by an independent review of the collector, each fixed with a regression test (`tests/unit/test_review_regressions.py`): login-page false positives on advisory titles; bulletins stranded after a feed 304; infinite recursion in `parse_date`; DTD check bypass via UTF-16; one bad bulletin aborting the run; proxy 407 on CONNECT retried as a network error; unhandled truncated responses; severity taken from unrelated page text; legacy `intel` label assumed 64-bit; configuration errors surfacing as `internal_error`; locale-dependent stream encoding. See the changelog.
+
+Not shown by these runs: a separate HF forwarding to a Cloud search tier, the enterprise proxy and its credentials, SHC or Cloud KV behaviour, a real second generation for rollback, and label-for-label parity of the SPL report with `labels.csv`.
 
 ## Blocked or untested — do not claim
 
@@ -65,7 +76,7 @@ Not shown by this run: a separate HF forwarding to a Cloud search tier, the ente
 |---|---|---|
 | Stage 1 from the designated HF via the enterprise proxy | No HF or enterprise proxy access | Runbook §2.3. Record results in `docs/source-evidence.md`. |
 | Modular inputs on the **designated HF** with proxy credentials from `storage/passwords` | Local run used an unauthenticated proxy profile | Install on a test HF, then run `splunk btool inputs list --debug` and enable `uf_current`. |
-| SPL on the Cloud search tier: scheduled writers, KV permissions per role, late/duplicate runs, rollback and unpin macros | Only dispatched as `admin` on a local single instance | Runbook §3–5 on a test stack. Compare the compliance report with `labels.csv` using the fixture inventory. |
+| SPL on the Cloud search tier: KV permissions per role, late or duplicate runs, rollback with a real previous generation | Verified only on a local single instance | Runbook §3–5 on a test stack. Compare the compliance report with `labels.csv` using the fixture inventory. |
 | Inventory adapters `tcpin` and `ds` | Upstream field names unverified | Verify the field names, then override `uf_installed_inventory`. |
 | Windows HF (msvcrt lock path) | Linux only | Test on a Windows HF if one is targeted. |
 | Splunk Cloud vetting and approval | Not submitted | Submit via the Cloud app vetting process. |

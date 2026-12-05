@@ -25,6 +25,9 @@ SOURCES = {
 # confirmed from the HF before declaring the input operational.
 ADVISORY_ARCHIVE_URL = "https://advisory.splunk.com/advisories"
 DISAPPEARANCE_THRESHOLD = 2
+# Packages gone for this many complete snapshots leave the checkpoint (they
+# were reported as disappeared long before), so the file cannot grow forever.
+FORGET_AFTER_MISSING_SNAPSHOTS = 60
 
 
 class ValidationFailed(Exception):
@@ -43,9 +46,12 @@ def run_stanza(scheme, stanza, raw_params, info, out, logger, client_factory=Non
     ctx = RunContext(collector_id, source_id, url, observed_at=now)
     writer = events.EventWriter(stanza, raw_params.get("index"), out)
     health = {"status": "failed", "error_code": None, "interval_seconds": _safe_int(raw_params.get("interval"))}
-    lock = StanzaLock(info["checkpoint_dir"], stanza)
+    lock = None
     locked = False
     try:
+        if not info.get("checkpoint_dir"):
+            raise config.ConfigError("checkpoint_dir missing from input configuration")
+        lock = StanzaLock(info["checkpoint_dir"], stanza)
         params = config.validate_params(scheme, raw_params, profile_names=None)
         if params["collector_id"]:
             ctx.collector_id = params["collector_id"]
@@ -258,8 +264,9 @@ def collect_packages(ctx, params, state, store, client, writer, logger):
     })
     writer.flush()
     snapshot_hash = record_hash({"ids": sorted(current_ids)}, ("ids",))
-    # Retain bounded history of known packages (missing ones stay in history).
-    state["known"] = known
+    # Bounded history: recently missing packages stay, long-gone ones are dropped.
+    state["known"] = dict((rid, meta) for rid, meta in known.items()
+                          if int(meta.get("missing_snapshots", 0)) < FORGET_AFTER_MISSING_SNAPSHOTS)
     changed = _finish_success(state, store, result, now, snapshot_hash, ctx.run_id, len(pkgs))
     return {
         "status": "success",
@@ -340,6 +347,10 @@ def collect_advisories(ctx, params, state, store, client, writer, logger):
                 or known.get("feed_published_raw") != item["published_raw"]):
             priority.append(item["url"])
         bulletins.setdefault(item["advisory_id"], {"url": item["url"]})
+    # Bulletins discovered earlier but never fetched successfully (a failure,
+    # or cut off by max_bulletins_per_run) must be retried even when the feed
+    # answers 304; otherwise they would be lost until the next full refresh.
+    pending = sorted(b["url"] for b in bulletins.values() if b.get("url") and not b.get("revision_hash"))
 
     # 2. Archive bootstrap, bounded per run.
     pages = 0
@@ -357,10 +368,12 @@ def collect_advisories(ctx, params, state, store, client, writer, logger):
             break
         urls, next_url = advisories.parse_archive_page(page.text(), page_url)
         backfill["started"] = True
+        queued = set(backfill["queue"])
         for u in urls:
             aid = u.rsplit("/", 1)[-1]
-            if aid not in bulletins and u not in backfill["queue"]:
+            if aid not in bulletins and u not in queued:
                 backfill["queue"].append(u)
+                queued.add(u)
         backfill["next_page"] = next_url
         pages += 1
         if not next_url:
@@ -375,8 +388,10 @@ def collect_advisories(ctx, params, state, store, client, writer, logger):
         (b.get("last_fetched", 0), b["url"]) for b in bulletins.values()
         if b.get("url") and b.get("last_fetched") and b["last_fetched"] < revisit_before)
     queue = []
-    for u in priority + list(backfill["queue"]) + [u for _t, u in revisits]:
-        if u not in queue:
+    seen = set()
+    for u in priority + pending + list(backfill["queue"]) + [u for _t, u in revisits]:
+        if u not in seen:
+            seen.add(u)
             queue.append(u)
     queue = queue[: params["max_bulletins_per_run"]]
 
@@ -391,6 +406,10 @@ def collect_advisories(ctx, params, state, store, client, writer, logger):
         except (FetchError, advisories.AdvisoryError) as exc:
             failed += 1
             logger.warning("event=bulletin_failed advisory_id=%s code=%s", aid, getattr(exc, "code", "error"))
+            continue
+        except Exception as exc:  # one unparseable bulletin must not abort the run
+            failed += 1
+            logger.warning("event=bulletin_failed advisory_id=%s code=parse_error type=%s", aid, type(exc).__name__)
             continue
         fetched += 1
         entry = bulletins.setdefault(aid, {"url": url})
@@ -424,6 +443,7 @@ def collect_advisories(ctx, params, state, store, client, writer, logger):
     if backfill.get("listing_complete") and not backfill["queue"]:
         backfill["complete"] = True
     known_ids = sorted(k for k, v in bulletins.items() if v.get("revision_hash"))
+    unfetched = sum(1 for v in bulletins.values() if not v.get("revision_hash"))
     status = "success" if failed == 0 and archive_errors == 0 else "partial"
     state["consecutive_failures"] = 0
     state["last_check"] = now
@@ -452,10 +472,12 @@ def collect_advisories(ctx, params, state, store, client, writer, logger):
         "coverage_start_advisory_id": known_ids[0] if known_ids else None,
         "backfill_complete": bool(backfill["complete"]),
         "backfill_pending": len(backfill["queue"]),
+        "bulletins_pending": unfetched,
         "archive_pages_fetched": pages,
         "last_successful_sync": events.utc_iso(state["last_successful_sync"]) if state.get("last_successful_sync") else None,
         # Zero changed bulletins never means an empty catalogue.
-        "catalogue_complete": bool(backfill["complete"]) and failed == 0,
+        # Complete only when every discovered bulletin has been fetched and parsed.
+        "catalogue_complete": bool(backfill["complete"]) and failed == 0 and unfetched == 0,
     }
     writer.write(SOURCETYPE_ADVISORY, ctx.build(
         "sync_summary", summary, record_id=record_hash({"run_id": ctx.run_id, "t": "sync"}, ("run_id", "t"))), now)

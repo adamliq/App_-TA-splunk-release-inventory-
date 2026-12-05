@@ -113,6 +113,13 @@ def main(scheme, run_stanza, argv=None, stdin=None, stdout=None):
     argv = sys.argv[1:] if argv is None else argv
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
+    # Events carry vendor text (e.g. "≤ 9.1.2").  Never depend on the locale
+    # encoding of the pipe to splunkd (cp1252 on a Windows forwarder).
+    if hasattr(stdout, "reconfigure"):
+        try:
+            stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (ValueError, OSError):  # pragma: no cover - detached or odd stream
+            pass
     logger = get_logger(scheme)
     if argv and argv[0] == "--scheme":
         stdout.write(scheme_xml(scheme))

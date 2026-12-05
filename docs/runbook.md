@@ -100,9 +100,9 @@ Calendar timezone: `uf_today` uses the search owner's timezone. Set the writer a
 1. Disable the inputs on the HF and the writer searches on the search tier.
 2. Switch to the previous validated generation. This pins the source so that activation does not re-promote it:
    ```spl
-   `uf_release_rollback("current")`
+   | `uf_release_rollback("current")`
    ```
-   Then run `Build latest`. To resume: `` `uf_release_unpin("current")` ``.
+   The leading pipe is required. Then run `Build catalogue` and `Build latest`. To resume: `` | `uf_release_unpin("current")` ``, then `Activate generations`.
 3. If required, restore the prior app packages.
 4. **Preserve** checkpoints (`$SPLUNK_HOME/var/lib/splunk/modinputs/...`), indexed history and `uf_release_approvals`. No rollback step writes to approvals.
 5. Revalidate (section 3) before resuming.
@@ -112,8 +112,11 @@ Calendar timezone: `uf_today` uses the search owner's timezone. Set the writer a
 | Symptom | Action |
 |---|---|
 | `error_code=tls_verification_failed` | Install or point `ca_bundle` at the inspection root. Never disable verification. |
-| `proxy_auth_required` | Check the credential in `storage/passwords` (realm `TA-splunk-release-inventory`). |
+| `proxy_auth_required` | Check the credential in `storage/passwords` (realm `TA-splunk-release-inventory`). A refused CONNECT is never retried within a run, to avoid locking the account. |
+| `proxy_access_denied` | The proxy refused the tunnel (401/403 on CONNECT). Ask the proxy team to allow `www.splunk.com` and `advisory.splunk.com` for the HF. |
+| `access_denied` (HTTP 403 from the site) | The vendor CDN refused the request. This has been seen intermittently on the support-policy page. The last good data is kept and the next interval retries; if it persists from the HF's egress, raise it with the proxy team or Splunk. Do not work around it by changing the User-Agent. |
 | `incomplete_snapshot` / `required_os_missing` | The page changed or a login or interstitial page was served. The last good data is retained. Run discovery and compare. |
+| Quarantine reason `ambiguous_arch_label` | A legacy package label (`intel`, `64`) on an OS where its meaning is not certain (for example legacy Linux `intel`). It is not assumed to be 64-bit. No action unless such a platform is in scope. |
 | `response_too_large` | Raise `max_response_bytes` for that input (the limit is 64 MiB). |
 | `uf_scope_not_found` | The support-policy layout changed. Run discovery and update the column synonyms in `lifecycle.py`. |
 | `stanza_locked` | An overlapping run is in progress. This is transient. |

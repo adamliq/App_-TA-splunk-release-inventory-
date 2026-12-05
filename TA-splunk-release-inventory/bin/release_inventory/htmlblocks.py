@@ -128,6 +128,9 @@ class _Outline(HTMLParser):
             if tag in ("td", "th") and self._cell is not None:
                 text = "".join(self._cell)
                 text = "\n".join(clean(x) for x in text.split("\n"))
+                if self._row is None:  # <td> without an open <tr> (malformed markup)
+                    self._row = []
+                    self._row_has_td = tag == "td"
                 self._row.append(text.strip())
                 self._cell = None
             elif tag == "tr" and self._row is not None:
@@ -186,8 +189,8 @@ def tables_with_context(blocks):
             heading = block.text
         elif block.kind == "table":
             notes = []
-            for nxt in blocks[i + 1:]:
-                if nxt.kind != "para":
-                    break
-                notes.append(nxt.text)
+            j = i + 1
+            while j < len(blocks) and blocks[j].kind == "para":
+                notes.append(blocks[j].text)
+                j += 1
             yield block, heading, notes

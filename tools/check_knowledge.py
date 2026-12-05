@@ -111,8 +111,8 @@ def main():
         if text.startswith("`") and re.match(r"(\||(inputlookup|rest|makeresults|tstats|search)\b)", head(text)):
             problems.append("search %s starts with a macro that expands to a generating command; write | `macro`" % s_name)
     for stanza, kv in macros.items():
-        if stanza.startswith("uf_installed_inventory") and kv.get("definition", "").lstrip().startswith("|"):
-            problems.append("macro %s: inventory adapters must not start with a pipe" % stanza)
+        if kv.get("definition", "").lstrip().startswith("|"):
+            problems.append("macro %s: must not start with a pipe (callers write | `macro`)" % stanza)
     # outputlookup field sets must be within fields_list
     for s, kv in saved.items():
         text = kv.get("search", "")

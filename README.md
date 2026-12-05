@@ -49,8 +49,9 @@ TA-splunk-release-inventory/        HF add-on (bin/, default/, README/*.spec, me
   bin/release_inventory/            http_client, packages, lifecycle, advisories, versions, state, events,
                                     collectors, modinput, config, htmlblocks, log, compliance (reference)
 splunk_release_inventory_search/    search-tier app (props, collections, transforms, macros, savedsearches)
-tests/{fixtures,unit,integration}/  offline, synthetic fixtures; 125 tests
-tools/                              build.py, check_knowledge.py, source_discovery.py, sample_events.py
+tests/{fixtures,unit,integration}/  offline, synthetic fixtures; 154 tests
+tools/                              build.py, check_knowledge.py, source_discovery.py, sample_events.py,
+                                    e2e_splunk.py (end-to-end check on a disposable test instance)
 docs/                               runbook, compatibility, source evidence, validation record, sample events
 ```
 
@@ -61,6 +62,7 @@ python3 -m pytest -q tests          # unit + integration (local TLS server, CONN
 python3 tools/check_knowledge.py    # static cross-reference of macros/lookups/KV fields
 python3 tools/build.py              # build + verify packaged config, write dist/ hashes and manifest
 python3 tools/sample_events.py      # regenerate docs/sample-events from fixtures
+SPLUNK_PASSWORD=... python3 tools/e2e_splunk.py --proxy-profile corporate   # TEST instance only
 ```
 
 The collector uses only the Python standard library (minimum Python 3.7, checked with `vermin`), so it vendors no third-party code.

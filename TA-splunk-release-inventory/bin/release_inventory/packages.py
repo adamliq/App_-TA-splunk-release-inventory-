@@ -60,7 +60,6 @@ ARCH_MAP = {
     "i386": "x86",
     "i686": "x86",
     "universal2": "universal2",
-    "intel": "x86_64",  # macOS "darwin-intel"; raw label preserved
     "s390x": "s390x",
     "ppc64le": "ppc64le",
     "powerpc": "powerpc",
@@ -105,14 +104,21 @@ class _CandidateCollector(HTMLParser):
         if data:
             self.chunks.append(data)
 
+# Labels whose meaning depends on the OS: accepted as x86_64 only where the
+# vendor's naming is certain ("darwin-intel", "darwin-64", "solaris-intel").
+OS_SCOPED_ARCH = {"intel": ("macos", "solaris"), "64": ("macos",)}
+
+_ESCAPE_RE = re.compile(r"\\u00(2[fF]|3[aA]|26)")
+_ESCAPE_MAP = {"2f": "/", "3a": ":", "26": "&"}
+
 
 def _decode_escapes(text):
     # JSON/JS style escapes commonly seen in data attributes and inline JSON.
-    text = text.replace("\\/", "/")
-    text = re.sub(r"\\u002[fF]", "/", text)
-    text = re.sub(r"\\u003[aA]", ":", text)
-    text = re.sub(r"\\u0026", "&", text)
-    text = text.replace("&#x2F;", "/").replace("&#47;", "/")
+    if "\\" in text:
+        text = text.replace("\\/", "/")
+        text = _ESCAPE_RE.sub(lambda m: _ESCAPE_MAP[m.group(1).lower()], text)
+    if "&#" in text:
+        text = text.replace("&#x2F;", "/").replace("&#47;", "/")
     return text
 
 
@@ -212,14 +218,6 @@ def parse_package_url(url):
         return ParseOutcome("quarantine", url, reason="invalid_build_token")
     platform_tokens = tokens[1:]
 
-    # Architecture: collect normalised values from known tokens.
-    raw_arch_tokens = []
-    arch_values = set()
-    for tok in platform_tokens:
-        norm = ARCH_MAP.get(tok.lower())
-        if norm:
-            raw_arch_tokens.append(tok)
-            arch_values.add(norm)
     os_norm = OS_MAP.get(raw_os.lower())
     if os_norm is None:
         for tok in platform_tokens:
@@ -228,6 +226,23 @@ def parse_package_url(url):
                 break
     if os_norm is None:
         return ParseOutcome("quarantine", url, reason="unknown_os")
+
+    # Architecture: collect normalised values from known tokens.  Labels that
+    # mean different things per OS are only accepted where they are certain
+    # (see OS_SCOPED_ARCH); a legacy Linux "intel" package is not assumed to
+    # be 64-bit.
+    raw_arch_tokens = []
+    arch_values = set()
+    for tok in platform_tokens:
+        low = tok.lower()
+        norm = ARCH_MAP.get(low)
+        if norm is None and low in OS_SCOPED_ARCH:
+            if os_norm not in OS_SCOPED_ARCH[low]:
+                return ParseOutcome("quarantine", url, reason="ambiguous_arch_label")
+            norm = "x86_64"
+        if norm:
+            raw_arch_tokens.append(tok)
+            arch_values.add(norm)
     if len(arch_values) != 1:
         reason = "missing_arch" if not arch_values else "ambiguous_arch"
         return ParseOutcome("quarantine", url, reason=reason)

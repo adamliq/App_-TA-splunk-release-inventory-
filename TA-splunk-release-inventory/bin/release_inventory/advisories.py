@@ -11,6 +11,7 @@
 import hashlib
 import re
 import xml.etree.ElementTree as ET
+import xml.parsers.expat as expat
 
 try:
     from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -61,21 +62,38 @@ class AdvisoryError(Exception):
 _DTD_RE = re.compile(br"<!\s*(DOCTYPE|ENTITY|ELEMENT|ATTLIST|NOTATION)", re.I)
 
 
+class _DtdFound(Exception):
+    pass
+
+
+def _reject_dtd(*_args):
+    raise _DtdFound()
+
+
 def safe_fromstring(data):
-    """Parse XML with DTD processing and entities disabled (rejected)."""
+    """Parse XML, rejecting any DTD or entity declaration.
+
+    The byte regex is a cheap first check.  It cannot see declarations in a
+    non-ASCII-compatible encoding (UTF-16/32), so a pre-pass with expat, which
+    decodes the document itself, rejects a DOCTYPE in any encoding before
+    anything is expanded.
+    """
     if isinstance(data, str):
         data = data.encode("utf-8")
     if _DTD_RE.search(data):
         raise AdvisoryError("xml_dtd_rejected", "DTD or entity declaration present")
+    probe = expat.ParserCreate()
+    probe.StartDoctypeDeclHandler = _reject_dtd
+    probe.EntityDeclHandler = _reject_dtd
+    probe.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
     try:
-        parser = ET.XMLParser()
-        # Belt and braces: expat must never fetch external entities.
-        try:
-            parser.parser.SetParamEntityParsing(0)  # XML_PARAM_ENTITY_PARSING_NEVER
-        except AttributeError:  # pragma: no cover
-            pass
-        parser.feed(data)
-        return parser.close()
+        probe.Parse(data, True)
+    except _DtdFound:
+        raise AdvisoryError("xml_dtd_rejected", "DTD or entity declaration present")
+    except expat.ExpatError as exc:
+        raise AdvisoryError("malformed_feed", str(exc))
+    try:
+        return ET.fromstring(data)
     except ET.ParseError as exc:
         raise AdvisoryError("malformed_feed", str(exc))
 
@@ -306,10 +324,12 @@ def parse_bulletin(html_text, url):
             break
     published = _field_after(re.compile(r"^\s*published(?: date| on)?\s*:?", re.I), blocks)
     revised = _field_after(re.compile(r"^\s*(?:last )?update[d]?(?: date| on)?\s*:?", re.I), blocks)
-    cvss_line = _field_after(re.compile(r"^\s*CVSS\s*v?\s*\d(?:\.\d)?\s*(?:base\s*)?score\s*:?", re.I), blocks) or ""
+    cvss_line = _field_after(re.compile(r"^\s*(?:highest\s+)?CVSS\s*v?\s*\d(?:\.\d)?\s*(?:base\s*)?score\s*:?", re.I), blocks) or ""
     cvss_ver_m = re.search(r"CVSS\s*v?\s*(\d(?:\.\d)?)", all_text, re.I)
     score_m = re.search(r"(\d{1,2}\.\d)", cvss_line)
-    severity_m = re.search(r"\b(critical|high|medium|low|informational|none)\b", cvss_line or all_text, re.I)
+    # Severity only from the CVSS line: the first severity word anywhere on the
+    # page ("... a low-privileged user ...") is not the advisory's severity.
+    severity_m = re.search(r"\b(critical|high|medium|low|informational|none)\b", cvss_line, re.I)
     vector_m = re.search(r"\bCVSS:\d\.\d/[A-Z:/]+", all_text)
 
     header_info = {
@@ -399,13 +419,23 @@ def parse_bulletin(html_text, url):
                     continue
                 platforms = ["any"]
                 platform_evidence = "none_stated"
-            ranges, excluded, problem = parse_affected(affected_text)
+            try:
+                ranges, excluded, problem = parse_affected(affected_text)
+                fixed = first_version(cell("fixed"))
+                excluded_versions = sorted(set(_pad(v) for v in excluded))
+                excluded_keys = sorted(set(_key(v) for v in excluded))
+                fixed_key = _key(fixed)
+                for rng in ranges:
+                    rng.as_dict()
+            except versions.VersionError:
+                # Out-of-range components (e.g. a date-like build number): never
+                # guess, and never let one cell abort the bulletin.
+                ranges, excluded, problem = [], [], "invalid_version_in_range"
             if problem:
                 reviews.append(_review(advisory_id, problem, affected_text, base))
                 continue
             if not ranges:
                 continue  # explicitly not affected
-            fixed = first_version(cell("fixed"))
             if base:
                 for rng in ranges:
                     if rng.lower is None:
@@ -422,11 +452,11 @@ def parse_bulletin(html_text, url):
                         "platform_evidence": platform_evidence,
                         "branch": base or _branch_for(rng),
                         "affected_text": affected_text,
-                        "excluded_versions": sorted(set(_pad(v) for v in excluded)),
-                        "excluded_sort_keys": sorted(set(_key(v) for v in excluded)),
+                        "excluded_versions": excluded_versions,
+                        "excluded_sort_keys": excluded_keys,
                         "fixed_version": fixed,
                         "fixed_version_raw": cell("fixed"),
-                        "fixed_sort_key": _key(fixed),
+                        "fixed_sort_key": fixed_key,
                     }
                     rule.update(rng.as_dict())
                     rule["lower_bound_source"] = "base_version" if getattr(rng, "lower_from_base", False) else (

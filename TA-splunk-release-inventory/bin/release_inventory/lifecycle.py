@@ -68,9 +68,15 @@ def parse_date(text):
     # Look for an embedded date (e.g. "Extended to June 30, 2026").
     m = re.search(r"([A-Z][a-z]+\.? \d{1,2},? \d{4}|\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]+ \d{4})", stripped)
     if m:
-        inner, _note, fmt = parse_date(m.group(1))
-        if inner:
-            return inner, raw, fmt
+        # Try the formats directly: recursing would loop forever when the
+        # match is the whole (unparseable) cell, e.g. "June 31, 2026".
+        candidate = re.sub(r"\bSept\b", "Sep", m.group(1)).replace(". ", " ")
+        for fmt in DATE_FORMATS:
+            try:
+                d = datetime.datetime.strptime(candidate, fmt).date()
+                return d.isoformat(), raw, fmt
+            except ValueError:
+                continue
     return None, raw, None
 
 

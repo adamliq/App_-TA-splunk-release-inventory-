@@ -28,6 +28,27 @@
 - Saved searches open in the statistics view.
 - `tools/check_knowledge.py` now flags all four classes of defect.
 
+### Fixed after an independent code review and a second end-to-end run
+Collector:
+- Login-page detection no longer rejects the advisory feed or bulletins whose titles mention authentication. It applies to HTML only and needs a sign-in title plus a password field, or an IdP form.
+- Advisory bulletins that failed, or were cut off by `max_bulletins_per_run`, are retried even when the feed answers 304. `catalogue_complete` stays false until every discovered bulletin is fetched (`bulletins_pending` in `sync_summary`).
+- One unparseable bulletin no longer aborts the run. Out-of-range version cells become an `invalid_version_in_range` review.
+- `parse_date` no longer recurses forever on an unparseable date-shaped cell (`June 31, 2026`); `Sept` is accepted.
+- DTD and entity declarations are rejected in any encoding (UTF-16 bypass closed).
+- A proxy refusing CONNECT is reported as `proxy_auth_required` (407) or `proxy_access_denied` and is never retried. Truncated responses are retried. Response reads are bounded by `max_run_seconds`.
+- Severity comes only from the CVSS line; "Highest CVSSv3.1 Score" is recognised.
+- `intel` and `64` architecture labels are accepted only on macOS and Solaris; elsewhere the package is quarantined (`ambiguous_arch_label`).
+- Malformed `release_inventory.conf`, a missing `ca_bundle` in direct mode and a missing checkpoint directory give `config_invalid` with a health event.
+- The event stream is always UTF-8, whatever the platform's pipe encoding.
+- The package checkpoint drops packages missing for 60 snapshots, so it cannot grow without bound. URL escape decoding is cheaper on the 14 MB page.
+
+Search app:
+- JSON `null` reaches Splunk as the string `"null"`. Build advisories now clears it for severity, CVSS and date fields (this also removes a KV Store warning), and Collector health for the error code.
+- Rollback and unpin macros carry no leading pipe; run them as ``| `uf_release_rollback("current")` ``.
+- The Compliance report gives advisory status `unknown` if the rule lookup reaches Splunk's 1,000-match limit, so a truncated rule set can never read as `none_found`.
+
+Tooling: `tools/e2e_splunk.py` runs the whole path on a disposable test instance (inputs, writers, reports, rollback, role permissions, scheduler).
+
 ### Engineering
 - 125 offline tests: local TLS server with a strict-X.509 CA, real CONNECT proxy, protocol round-trips, labelled compliance fixtures, and packaging.
 - Reproducible `.spl` build with packaged-configuration verification, `SHA256SUMS` and `release-manifest.json`.

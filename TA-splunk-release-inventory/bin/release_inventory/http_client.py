@@ -12,6 +12,7 @@
 
 import base64
 import email.utils
+import http.client
 import random
 import re
 import socket
@@ -34,12 +35,26 @@ HTML_TYPES = ("text/html", "application/xhtml+xml")
 FEED_TYPES = ("application/rss+xml", "application/atom+xml", "application/xml", "text/xml")
 TRANSIENT_STATUS = (500, 502, 503, 504)
 
-# Page title or a proxy/IdP interstitial.  A password field alone is not
-# used: vendor pages can carry a sign-in modal.  Content validation in the
-# collectors rejects anything else that is suspiciously incomplete.
-_LOGIN_RE = re.compile(
-    br"<title>[^<]*(?:log\s?in|sign\s?in|authenticat)[^<]*</title>|"
-    br"<form[^>]+action\s*=\s*[\"'][^\"']*(?:okta|auth0|saml|zscaler)[^\"']*", re.I)
+# Login or IdP interstitial detection (HTML only; feeds are never checked,
+# because item titles such as "... unauthenticated ..." are legitimate).
+# A page counts as a login page when its first <title> *starts* with a
+# sign-in phrase and the page has a password field, or when a form posts to
+# a known IdP.  Advisory titles that merely mention authentication, and
+# vendor pages that carry a sign-in modal, do not match.  Content validation
+# in the collectors rejects anything else that is suspiciously incomplete.
+_TITLE_RE = re.compile(br"<title[^>]*>\s*([^<]{0,300})", re.I)
+_LOGIN_TITLE_RE = re.compile(br"(?:log[\s-]?in|sign[\s-]?in|single sign[\s-]?on|authentication required)\b", re.I)
+_PASSWORD_FIELD_RE = re.compile(br"<input[^>]+type\s*=\s*[\"']?password", re.I)
+_IDP_FORM_RE = re.compile(br"<form[^>]+action\s*=\s*[\"'][^\"']*(?:okta|auth0|saml|zscaler)[^\"']*", re.I)
+_TUNNEL_STATUS_RE = re.compile(r"Tunnel connection failed: (\d{3})")
+
+
+def looks_like_login_page(body):
+    head = body[:200000]
+    if _IDP_FORM_RE.search(head):
+        return True
+    title = _TITLE_RE.search(head)
+    return bool(title and _LOGIN_TITLE_RE.match(title.group(1)) and _PASSWORD_FIELD_RE.search(head))
 
 
 class FetchError(Exception):
@@ -235,7 +250,7 @@ class HttpClient(object):
             try:
                 resp = opener.open(req, timeout=self.timeout)
                 try:
-                    body = resp.read(self.max_bytes + 1)
+                    body = self._read_bounded(resp, started)
                     status = resp.getcode()
                     final_url = resp.geturl()
                     resp_headers = dict(resp.headers.items())
@@ -247,6 +262,10 @@ class HttpClient(object):
                 self._validate(result, accept_types)
                 return result
             except urlerror.HTTPError as exc:
+                try:
+                    exc.close()
+                except Exception:  # pragma: no cover - best effort
+                    pass
                 if exc.code == 304:
                     return FetchResult(304, b"", dict(exc.headers.items()) if exc.headers else {}, url,
                                        time.time() - started, attempt + 1)
@@ -270,6 +289,19 @@ class HttpClient(object):
                     raise reason
                 if isinstance(reason, ssl.SSLError) or isinstance(reason, ssl.CertificateError):
                     raise FetchError("tls_verification_failed")
+                # A proxy refusing CONNECT surfaces as OSError text, never as
+                # HTTPError.  Do not retry bad credentials (account lockout).
+                tunnel = _TUNNEL_STATUS_RE.search(str(reason))
+                if tunnel and tunnel.group(1) == "407":
+                    raise FetchError("proxy_auth_required", status=407)
+                if tunnel and tunnel.group(1) in ("401", "403"):
+                    raise FetchError("proxy_access_denied", status=int(tunnel.group(1)))
+                if isinstance(reason, (socket.timeout, TimeoutError)):
+                    error = FetchError("timeout", retryable=True)
+                else:
+                    error = FetchError("network_error", retryable=True)
+            except http.client.HTTPException:
+                # IncompleteRead, BadStatusLine, LineTooLong: truncated or garbled reply.
                 error = FetchError("network_error", retryable=True)
             except (socket.timeout, TimeoutError):
                 error = FetchError("timeout", retryable=True)
@@ -287,6 +319,25 @@ class HttpClient(object):
             self.sleep(delay)
             attempt += 1
 
+    def _read_bounded(self, resp, started):
+        """Read at most max_bytes + 1, giving up once max_duration has passed.
+
+        The socket timeout only bounds each read, so a slow-drip response
+        could otherwise hold the stanza lock indefinitely.
+        """
+        chunks = []
+        total = 0
+        limit = self.max_bytes + 1
+        while total < limit:
+            chunk = resp.read(min(65536, limit - total))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+            if time.time() - started > self.max_duration:
+                raise FetchError("duration_exceeded")
+        return b"".join(chunks)
+
     def _validate(self, result, accept_types):
         final = urlsplit(result.final_url)
         if final.scheme != "https" or (final.hostname or "").lower() not in self.approved_hosts:
@@ -298,5 +349,7 @@ class HttpClient(object):
             raise FetchError("unexpected_content_type", status=result.status)
         if not result.body.strip():
             raise FetchError("empty_response", status=result.status)
-        if re.search(r"/(?:login|signin|sso)\b", final.path, re.I) or _LOGIN_RE.search(result.body[:200000]):
+        if re.search(r"/(?:login|signin|sso)\b", final.path, re.I):
+            raise FetchError("login_page_detected", status=result.status)
+        if ctype in HTML_TYPES and looks_like_login_page(result.body):
             raise FetchError("login_page_detected", status=result.status)

@@ -237,9 +237,29 @@ def test_https_proxy_scheme_rejected(server, pki):
 def test_proxy_auth_failure_does_not_leak_secret(server, pki, proxy):
     prof = ProxyProfile("corp", proxy_url=proxy, username="user", password="WRONG-secret", ca_bundle=pki["ca"])
     with pytest.raises(FetchError) as exc:
-        client(pki, profile=prof, max_retries=0).fetch(server + "/ok")
+        before = len(ProxyHandler.seen_auth)
+        client(pki, profile=prof, max_retries=3).fetch(server + "/ok")
     assert "WRONG-secret" not in str(exc.value) and "WRONG-secret" not in repr(prof)
-    assert exc.value.code in ("proxy_auth_required", "network_error", "tls_verification_failed")
+    # A refused CONNECT is reported precisely and never retried (account lockout).
+    assert exc.value.code == "proxy_auth_required" and exc.value.status == 407
+    assert len(ProxyHandler.seen_auth) - before == 1
+
+
+def test_truncated_response_is_retryable_network_error(pki, monkeypatch):
+    import http.client
+    from release_inventory import http_client as hc
+
+    calls = []
+
+    class Opener(object):
+        def open(self, req, timeout=None):
+            calls.append(1)
+            raise http.client.IncompleteRead(b"partial")
+    c = client(pki, max_retries=2)
+    monkeypatch.setattr(hc.HttpClient, "_build_opener", lambda self: Opener())
+    with pytest.raises(FetchError) as exc:
+        c.fetch("https://%s/x" % HOSTS[0])
+    assert exc.value.code == "network_error" and len(calls) == 3
 
 
 def test_retry_after_parsing():

@@ -137,8 +137,11 @@ def read_conf(name, base=None):
     for layer in ("default", "local"):
         path = os.path.join(base, layer, name + ".conf")
         if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as fh:
-                cp.read_file(fh, source=path)
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    cp.read_file(fh, source=path)
+            except (configparser.Error, UnicodeDecodeError) as exc:
+                raise ConfigError("%s/%s.conf is malformed (%s)" % (layer, name, type(exc).__name__))
     return cp
 
 
@@ -156,6 +159,8 @@ def resolve_profile(name, credential_lookup, base=None):
     cp = read_conf("release_inventory", base)
     general_ca = cp.get("general", "ca_bundle", fallback="").strip() if cp.has_section("general") else ""
     if name in (None, "", "direct"):
+        if general_ca and not os.path.isfile(general_ca):
+            raise ConfigError("[general] ca_bundle not found")
         return ProxyProfile("direct", ca_bundle=general_ca or None)
     section = "proxy:" + name
     if not cp.has_section(section):

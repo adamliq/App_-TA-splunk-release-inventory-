@@ -68,6 +68,10 @@ Parser corrections made from this evidence, each now covered by a synthetic fixt
 - advance notices are classed as informational;
 - third-party package tables no longer raise a review when an affected-products table exists.
 
+### CDN refusals observed
+
+On 2026-12-05 the CDN in front of `www.splunk.com` intermittently answered **HTTP 403** to the collector from this sandbox: first for the support-policy page only, and after repeated test runs for the download page as well. Retries minutes later succeeded. `advisory.splunk.com` was never refused. The collector records `access_denied`, publishes nothing and keeps the last good data. The request was not altered to get around the refusal.
+
 ### Still to confirm from the HF
 
 - [ ] HTTP status, content type and redirects of all five sources through the enterprise proxy, with the enterprise root.
