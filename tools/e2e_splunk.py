@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""End-to-end check of both apps on a disposable TEST Splunk instance.
+"""End-to-end check of the app on a disposable TEST Splunk instance.
 
 Never run this against production: it enables the inputs, runs the writer
 searches, creates test roles/users and exercises rollback.
 
-Prerequisites on the instance: both packages installed, the index created and
+Prerequisites on the instance: the package installed, the index created and
 (if needed) local/release_inventory.conf with the proxy profile and ca_bundle.
 
     SPLUNK_PASSWORD=... python3 tools/e2e_splunk.py \
@@ -27,8 +27,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-TA = "TA-splunk-release-inventory"
-SA = "splunk_release_inventory_search"
+TA = "licoryx_splunk_release_inventory"
+SA = TA  # one package
 INPUTS = [
     ("current", "splunk_current_releases", "uf_current", 21600, {}),
     ("previous", "splunk_previous_releases", "uf_previous", 86400, {}),

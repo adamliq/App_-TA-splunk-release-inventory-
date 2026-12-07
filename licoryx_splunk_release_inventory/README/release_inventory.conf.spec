@@ -1,5 +1,5 @@
-# HF-local settings for TA-splunk-release-inventory.
-# Put overrides in $SPLUNK_HOME/etc/apps/TA-splunk-release-inventory/local/release_inventory.conf
+# HF-local settings for licoryx_splunk_release_inventory.
+# Put overrides in $SPLUNK_HOME/etc/apps/licoryx_splunk_release_inventory/local/release_inventory.conf
 
 [general]
 ca_bundle = <path>
@@ -14,7 +14,7 @@ proxy_url = <url>
 * URLs and embedded credentials are rejected.
 username = <string>
 * Optional. When set, the password is read from Splunk credential storage,
-* realm "TA-splunk-release-inventory", this username. Omit for an
+* realm "licoryx_splunk_release_inventory", this username. Omit for an
 * unauthenticated proxy.
 ca_bundle = <path>
 * Optional PEM bundle for this profile (overrides [general] ca_bundle).

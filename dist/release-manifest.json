@@ -1,19 +1,11 @@
 {
   "packages": [
     {
-      "app": "TA-splunk-release-inventory",
-      "bytes": 39673,
-      "file": "TA-splunk-release-inventory-1.0.0.spl",
-      "file_count": 25,
-      "sha256": "86c297e7b3935eca5d4f7b769e84ef9253be3a86f11432003b27bc7d9b5d4a1a",
-      "verification_problems": []
-    },
-    {
-      "app": "splunk_release_inventory_search",
-      "bytes": 15317,
-      "file": "splunk_release_inventory_search-1.0.0.spl",
-      "file_count": 15,
-      "sha256": "f8ca71224b8d111788eb855a3d94309ebd05e77b6b265ffeb85dece418b071a0",
+      "app": "licoryx_splunk_release_inventory",
+      "bytes": 54010,
+      "file": "licoryx_splunk_release_inventory-1.0.0.spl",
+      "file_count": 37,
+      "sha256": "79c9d5738caa4b62f8ec9df159c9c9754edeadc7aea389ccbeb7dfd118114db6",
       "verification_problems": []
     }
   ],

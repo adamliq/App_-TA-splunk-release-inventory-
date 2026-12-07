@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TA_BIN = os.path.join(ROOT, "TA-splunk-release-inventory", "bin")
+TA_BIN = os.path.join(ROOT, "licoryx_splunk_release_inventory", "bin")
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 if TA_BIN not in sys.path:
     sys.path.insert(0, TA_BIN)

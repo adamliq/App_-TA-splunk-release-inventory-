@@ -25,7 +25,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "TA-splunk-release-inventory", "bin"))
+sys.path.insert(0, os.path.join(ROOT, "licoryx_splunk_release_inventory", "bin"))
 
 from release_inventory import advisories, lifecycle, packages  # noqa: E402
 from release_inventory.collectors import ADVISORY_ARCHIVE_URL, SOURCES  # noqa: E402

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the search app's Simple XML dashboards and navigation.
+"""Generate the app's Simple XML dashboards and navigation.
 
 The dashboards share status colours, panel options and base searches, so they
 are generated from one place:  python3 tools/gen_views.py
@@ -16,7 +16,7 @@ import os
 import xml.dom.minidom
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "splunk_release_inventory_search", "default", "data", "ui")
+UI = os.path.join(ROOT, "licoryx_splunk_release_inventory", "default", "data", "ui")
 
 # Reserved status colours (good / warning / serious / critical) and a neutral.
 G, W, S, C, N = "#0AAC23", "#FBB315", "#F18A59", "#DC3C3D", "#C2C2C2"

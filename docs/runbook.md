@@ -1,4 +1,4 @@
-# Runbook — TA-splunk-release-inventory 1.0.0
+# Runbook — licoryx_splunk_release_inventory 1.0.0
 
 Values below marked **CONFIRM** are proposed defaults that must be agreed during deployment: target Splunk and embedded Python versions, the approved index, the proxy trust bundle, the search stack owner and the inventory field mappings.
 
@@ -17,7 +17,7 @@ The HF never needs `download.splunk.com`: package links are parsed and never fol
 
 ## 1. Search tier (install first)
 
-1. Install `splunk_release_inventory_search-1.0.0.spl` (verify the hash against `dist/SHA256SUMS`).
+1. Install `licoryx_splunk_release_inventory-1.0.0.spl` (verify the hash against `dist/SHA256SUMS`). Leave the four data inputs disabled on the search tier.
 2. If the index name differs, override the macro in `local/macros.conf`:
    ```ini
    [uf_release_index]
@@ -32,8 +32,8 @@ The HF never needs `download.splunk.com`: package links are parsed and never fol
 
 ## 2. Heavy forwarder
 
-1. Install `TA-splunk-release-inventory-1.0.0.spl`. All inputs ship `disabled = 1`.
-2. **Proxy and trust**: create `$SPLUNK_HOME/etc/apps/TA-splunk-release-inventory/local/release_inventory.conf`:
+1. Install the same `licoryx_splunk_release_inventory-1.0.0.spl`. All inputs ship `disabled = 1`. The scheduled searches in the package also ship disabled; leave them disabled on the HF.
+2. **Proxy and trust**: create `$SPLUNK_HOME/etc/apps/licoryx_splunk_release_inventory/local/release_inventory.conf`:
    ```ini
    [general]
    ca_bundle = /opt/splunk/etc/auth/corp-inspection-root.pem
@@ -46,11 +46,11 @@ The HF never needs `download.splunk.com`: package links are parsed and never fol
    ```sh
    # REST endpoint storage/passwords; read the secret from a protected file, not the command line.
    curl -u admin --cacert <splunkd CA per your TLS config> \
-       https://localhost:8089/servicesNS/nobody/TA-splunk-release-inventory/storage/passwords \
-       -d name=svc_uf_release -d realm=TA-splunk-release-inventory \
+       https://localhost:8089/servicesNS/nobody/licoryx_splunk_release_inventory/storage/passwords \
+       -d name=svc_uf_release -d realm=licoryx_splunk_release_inventory \
        --data-urlencode password@/root/uf_proxy_secret && shred -u /root/uf_proxy_secret
    ```
-   The collector reads it as `realm:username` (`TA-splunk-release-inventory:svc_uf_release:`).
+   The collector reads it as `realm:username` (`licoryx_splunk_release_inventory:svc_uf_release:`).
    - **Direct mode**: `proxy_profile = direct`, or leave it unset. Environment `*_proxy` variables are ignored in every mode.
    - **Unauthenticated proxy**: a profile without `username`.
    - Certificate and hostname verification cannot be disabled. A missing inspection root shows up as `error_code=tls_verification_failed`.
@@ -115,7 +115,7 @@ The app opens on **Overview**. **Compliance** filters the per-forwarder report; 
 | Symptom | Action |
 |---|---|
 | `error_code=tls_verification_failed` | Install or point `ca_bundle` at the inspection root. Never disable verification. |
-| `proxy_auth_required` | Check the credential in `storage/passwords` (realm `TA-splunk-release-inventory`). A refused CONNECT is never retried within a run, to avoid locking the account. |
+| `proxy_auth_required` | Check the credential in `storage/passwords` (realm `licoryx_splunk_release_inventory`). A refused CONNECT is never retried within a run, to avoid locking the account. |
 | `proxy_access_denied` | The proxy refused the tunnel (401/403 on CONNECT). Ask the proxy team to allow `www.splunk.com` and `advisory.splunk.com` for the HF. |
 | `access_denied` (HTTP 403 from the site) | The vendor CDN refused the request. This has been seen intermittently on the support-policy page. The last good data is kept and the next interval retries; if it persists from the HF's egress, raise it with the proxy team or Splunk. Do not work around it by changing the User-Agent. |
 | `incomplete_snapshot` / `required_os_missing` | The page changed or a login or interstitial page was served. The last good data is retained. Run discovery and compare. |

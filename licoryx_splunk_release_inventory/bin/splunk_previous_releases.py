@@ -1,4 +1,4 @@
-"""Modular input: splunk_previous_releases (TA-splunk-release-inventory)."""
+"""Modular input: splunk_previous_releases (licoryx_splunk_release_inventory)."""
 
 import os
 import sys

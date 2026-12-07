@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import confparse  # noqa: E402
 
-APPS = ("TA-splunk-release-inventory", "splunk_release_inventory_search")
+APPS = ("licoryx_splunk_release_inventory",)
 EXCLUDE_DIRS = {"local", "__pycache__", ".git", ".pytest_cache", "tests", ".idea", ".vscode"}
 EXCLUDE_FILES = {"local.meta", ".DS_Store", "Thumbs.db", ".gitignore", ".gitkeep"}
 EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".swp", ".log", ".bak", "~", ".orig", ".rej")

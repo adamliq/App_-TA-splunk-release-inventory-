@@ -2,7 +2,7 @@
 
 Proxy profiles live in ``release_inventory.conf`` (``[proxy:<name>]``) in the
 TA's ``local`` directory on the HF.  Proxy passwords live only in Splunk
-credential storage (realm ``TA-splunk-release-inventory``).
+credential storage (realm ``licoryx_splunk_release_inventory``).
 """
 
 import configparser
