@@ -1,0 +1,135 @@
+<form version="1.1" theme="light">
+  <label>Security advisories</label>
+  <description>Advisories that explicitly apply to the Universal Forwarder, the items a person must review, and the installed forwarders that match. Click an advisory ID to open the vendor bulletin.</description>
+  <row>
+    <panel>
+      <single>
+        <title>UF advisories</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_advisories where rule_status="active" | stats dc(advisory_id) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">with version rules</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Version rules</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_advisories where rule_status="active" | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">per platform and range</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Awaiting review</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Advisory review queue" | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">ambiguous items, no decision yet</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Forwarders matched</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Advisory matches detail" | stats dc(client_guid) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">installed version inside an affected range</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Catalogue complete</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_active where source_id="advisories" | eval s=if(advisory_catalogue_complete=1, "Yes", "No") | fields s]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">if No, advisory status stays unknown</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Forwarders matching an advisory</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Advisory matches detail" | sort 0 - cvss_score]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">cell</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="severity">
+          <colorPalette type="map">{"critical":#DC3C3D,"high":#F18A59,"medium":#FBB315,"low":#C2C2C2}</colorPalette>
+        </format>
+        <drilldown>
+          <condition field="advisory_id">
+            <link target="_blank">$row.source_url|n$</link>
+          </condition>
+          <condition/>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Advisories affecting the Universal Forwarder</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_advisories where rule_status="active" | stats max(cvss_score) AS cvss_score values(severity) AS severity values(platform) AS platforms values(branch) AS branches values(fixed_version) AS fixed_versions values(cves) AS cves values(published_raw) AS published values(source_url) AS source_url BY advisory_id | sort 0 - advisory_id | table advisory_id published severity cvss_score platforms branches fixed_versions cves source_url]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">cell</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="severity">
+          <colorPalette type="map">{"critical":#DC3C3D,"high":#F18A59,"medium":#FBB315,"low":#C2C2C2}</colorPalette>
+        </format>
+        <drilldown>
+          <condition field="advisory_id">
+            <link target="_blank">$row.source_url|n$</link>
+          </condition>
+          <condition/>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Review queue (needs a human decision)</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Advisory review queue" | foreach branch review_detail [ eval <<FIELD>>=nullif('<<FIELD>>', "null") ] | table advisory_id review_reason branch original_text review_detail source_url]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">cell</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <drilldown>
+          <condition field="advisory_id">
+            <link target="_blank">$row.source_url|n$</link>
+          </condition>
+          <condition/>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+</form>

@@ -25,6 +25,51 @@ def load(name):
         return confparse.parse(fh.read(), name)
 
 
+def load_views(saved):
+    """Dashboard queries, plus checks on the views and the navigation."""
+    import xml.etree.ElementTree as ET
+    texts, problems = [], []
+    ui = os.path.join(APP, "default", "data", "ui")
+    view_dir = os.path.join(ui, "views")
+    names = set()
+    for fname in sorted(os.listdir(view_dir)) if os.path.isdir(view_dir) else []:
+        if not fname.endswith(".xml"):
+            continue
+        name = fname[:-4]
+        names.add(name)
+        try:
+            root = ET.parse(os.path.join(view_dir, fname)).getroot()
+        except ET.ParseError as exc:
+            problems.append("view %s: not well formed (%s)" % (name, exc))
+            continue
+        if root.get("version") != "1.1":
+            problems.append("view %s: Simple XML must declare version=\"1.1\" (required for Splunk Cloud)" % name)
+        if root.find("label") is None:
+            problems.append("view %s: missing <label>" % name)
+        ids = set(e.get("id") for e in root.iter("search") if e.get("id"))
+        for e in root.iter("search"):
+            if e.get("base") and e.get("base") not in ids:
+                problems.append("view %s: base search %s is not defined" % (name, e.get("base")))
+        for q in root.iter("query"):
+            text = q.text or ""
+            texts.append(("view " + name, text))
+            for ref in re.findall(r'\|\s*savedsearch\s+"([^"]+)"', text):
+                if ref not in saved:
+                    problems.append("view %s: saved search %s is not defined" % (name, ref))
+            if re.search(r"\$[A-Za-z_][A-Za-z0-9_.]*\$", text):
+                problems.append("view %s: token used in a query without a |s filter" % name)
+    nav = os.path.join(ui, "nav", "default.xml")
+    if os.path.exists(nav):
+        root = ET.parse(nav).getroot()
+        for v in root.iter("view"):
+            if v.get("name") not in names and v.get("name") not in ("search", "reports", "dashboards", "alerts", "datasets"):
+                problems.append("nav: view %s does not exist" % v.get("name"))
+        for sv in root.iter("saved"):
+            if sv.get("name") not in saved:
+                problems.append("nav: saved search %s does not exist" % sv.get("name"))
+    return texts, problems
+
+
 def split_args(text):
     depth, cur, out = 0, "", []
     for ch in text:
@@ -68,6 +113,9 @@ def main():
         if re.search(r'"\s*\.\s*`|`\s*\.\s*"', text):
             problems.append("%s: concatenation directly against a macro; use tostring(`...`)" % where)
     texts += [("search " + s, kv.get("search", "")) for s, kv in saved.items()]
+    views, view_problems = load_views(saved)
+    problems += view_problems
+    texts += views
     for where, text in texts:
         for name, args in MACRO_REF.findall(text):
             n = len(split_args(args)) if args else 0
@@ -131,8 +179,8 @@ def main():
             problems.append("lookup %s empty" % name)
     for p in problems:
         print("PROBLEM: " + p)
-    print("checked %d macros, %d saved searches, %d transforms: %s" % (
-        len(defined), len(saved) - 1, len(transforms) - 1, "OK" if not problems else "%d problems" % len(problems)))
+    print("checked %d macros, %d saved searches, %d transforms, %d dashboard queries: %s" % (
+        len(defined), len(saved) - 1, len(transforms) - 1, len(views), "OK" if not problems else "%d problems" % len(problems)))
     return 1 if problems else 0
 
 

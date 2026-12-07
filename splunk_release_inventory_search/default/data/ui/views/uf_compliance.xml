@@ -1,0 +1,216 @@
+<form version="1.1" theme="light">
+  <label>Compliance</label>
+  <description>Each installed forwarder against the catalogue. The currency, support, advisory, approval and freshness columns are independent; missing evidence shows as unknown, and a downgrade is never recommended.</description>
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="f_os" searchWhenChanged="true">
+      <label>OS</label>
+      <choice value="*">All</choice>
+      <default>*</default>
+      <fieldForLabel>os</fieldForLabel>
+      <fieldForValue>os</fieldForValue>
+      <search base="compliance">
+        <query><![CDATA[| fillnull value="unknown" os | stats count BY os | fields os]]></query>
+      </search>
+    </input>
+    <input type="dropdown" token="f_ring" searchWhenChanged="true">
+      <label>Deployment ring</label>
+      <choice value="*">All</choice>
+      <default>*</default>
+      <fieldForLabel>deployment_ring</fieldForLabel>
+      <fieldForValue>deployment_ring</fieldForValue>
+      <search base="compliance">
+        <query><![CDATA[| fillnull value="unknown" deployment_ring | stats count BY deployment_ring | fields deployment_ring]]></query>
+      </search>
+    </input>
+    <input type="dropdown" token="f_cur" searchWhenChanged="true">
+      <label>Against advertised</label>
+      <choice value="*">All</choice>
+      <choice value="current">Current</choice>
+      <choice value="behind">Behind</choice>
+      <choice value="ahead_unverified">Ahead (unverified)</choice>
+      <choice value="unknown">Unknown</choice>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="f_adv" searchWhenChanged="true">
+      <label>Advisory status</label>
+      <choice value="*">All</choice>
+      <choice value="matched">Matched</choice>
+      <choice value="needs_review">Needs review</choice>
+      <choice value="none_found">None found</choice>
+      <choice value="unknown">Unknown</choice>
+      <default>*</default>
+    </input>
+    <input type="text" token="f_host" searchWhenChanged="true">
+      <label>Hostname (wildcards allowed)</label>
+      <default>*</default>
+    </input>
+  </fieldset>
+  <search id="compliance">
+    <query><![CDATA[| savedsearch "uf_release - Compliance report"]]></query>
+  </search>
+  <search base="compliance">
+    <query><![CDATA[| stats count(eval(like(hostname, "synthetic-%"))) AS n]]></query>
+    <done>
+      <condition match="'result.n' &gt; 0">
+        <set token="synthetic">1</set>
+      </condition>
+      <condition>
+        <unset token="synthetic"/>
+      </condition>
+    </done>
+  </search>
+  <row depends="$synthetic$">
+    <panel>
+      <html>
+        <p>
+          <b>Synthetic inventory.</b>
+           The installed-forwarder data shown here is the built-in test fixture, not real hosts. Point the 
+          <code>uf_installed_inventory</code>
+           macro at your verified inventory source (runbook, section 4).
+        </p>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <single>
+        <title>Forwarders shown</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">matching the filters</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Current</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count(eval(advertised_currency="current")) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">on the advertised version</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Behind in branch</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count(eval(branch_currency="behind")) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">newer patch exists in the same branch</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Unapproved</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count(eval(in(approval_status, "unapproved", "approval_expired"))) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">version differs from the approved one</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Stale evidence</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count(eval(evidence_freshness!="fresh")) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">client or catalogue not fresh</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Forwarders by installed branch</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count AS forwarders BY branch | sort 0 - forwarders]]></query>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.seriesColors">[0x257DE0]</option>
+        <option name="charting.axisTitleX.text">branch</option>
+        <option name="charting.axisTitleY.text">forwarders</option>
+        <option name="charting.chart.showDataLabels">all</option>
+        <option name="charting.axisY.minimumNumber">0</option>
+        <option name="charting.axisLabelsY.integerUnits">true</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">240</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Forwarders by support phase</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | stats count AS forwarders BY support_phase | sort 0 - forwarders]]></query>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.seriesColors">[0x257DE0]</option>
+        <option name="charting.axisTitleX.text">support phase</option>
+        <option name="charting.axisTitleY.text">forwarders</option>
+        <option name="charting.chart.showDataLabels">all</option>
+        <option name="charting.axisY.minimumNumber">0</option>
+        <option name="charting.axisLabelsY.integerUnits">true</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">240</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Forwarders</title>
+        <search base="compliance">
+          <query><![CDATA[| fillnull value="unknown" os arch package_type deployment_ring | search os=$f_os|s$ deployment_ring=$f_ring|s$ advertised_currency=$f_cur|s$ advisory_status=$f_adv|s$ hostname=$f_host|s$ | table hostname installed_version os arch package_type deployment_ring advertised_version branch_version advertised_currency branch_currency major_lag minor_lag recommendation target_reason support_phase final_support_end days_to_expiry support_warning advisory_status advisory_match_count advisory_ids advisory_review_ids approval_status approved_version evidence_freshness]]></query>
+        </search>
+        <option name="count">25</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="advertised_currency">
+          <colorPalette type="map">{"behind":#F18A59,"ahead_unverified":#FBB315,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="branch_currency">
+          <colorPalette type="map">{"behind":#F18A59,"ahead_unverified":#FBB315,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="recommendation">
+          <colorPalette type="map">{"upgrade_available":#F18A59,"review":#FBB315}</colorPalette>
+        </format>
+        <format type="color" field="support_phase">
+          <colorPalette type="map">{"p3_only":#FBB315,"expired":#DC3C3D,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="advisory_status">
+          <colorPalette type="map">{"matched":#DC3C3D,"needs_review":#FBB315,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="approval_status">
+          <colorPalette type="map">{"unapproved":#F18A59,"approval_expired":#DC3C3D,"no_approval_record":#C2C2C2,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="evidence_freshness">
+          <colorPalette type="map">{"stale_client":#FBB315,"stale_catalogue":#F18A59}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

@@ -1,0 +1,175 @@
+<form version="1.1" theme="light">
+  <label>Overview</label>
+  <description>Universal Forwarder release position at a glance: what is advertised, how installed forwarders compare, and whether the collectors are healthy.</description>
+  <search id="compliance">
+    <query><![CDATA[| savedsearch "uf_release - Compliance report"]]></query>
+  </search>
+  <search base="compliance">
+    <query><![CDATA[| stats count(eval(like(hostname, "synthetic-%"))) AS n]]></query>
+    <done>
+      <condition match="'result.n' &gt; 0">
+        <set token="synthetic">1</set>
+      </condition>
+      <condition>
+        <unset token="synthetic"/>
+      </condition>
+    </done>
+  </search>
+  <row depends="$synthetic$">
+    <panel>
+      <html>
+        <p>
+          <b>Synthetic inventory.</b>
+           The installed-forwarder data shown here is the built-in test fixture, not real hosts. Point the 
+          <code>uf_installed_inventory</code>
+           macro at your verified inventory source (runbook, section 4).
+        </p>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <single>
+        <title>Advertised version</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_latest | sort 0 - advertised_sort_key | head 1 | fields advertised_version]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">newest UF on the download page</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Forwarders</title>
+        <search base="compliance">
+          <query><![CDATA[| stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">in inventory</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Behind advertised</title>
+        <search base="compliance">
+          <query><![CDATA[| stats count(eval(advertised_currency="behind")) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">upgrade available</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Advisory matches</title>
+        <search base="compliance">
+          <query><![CDATA[| stats count(eval(advisory_status="matched")) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">forwarders inside an affected range</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Out of support</title>
+        <search base="compliance">
+          <query><![CDATA[| stats count(eval(support_phase="expired")) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">branch past final support</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Collector alerts</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Collector health" | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">sources missing or stale</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Forwarders by position against the advertised version</title>
+        <search base="compliance">
+          <query><![CDATA[| stats count AS forwarders BY advertised_currency | sort 0 - forwarders]]></query>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.seriesColors">[0x257DE0]</option>
+        <option name="charting.axisTitleX.text">position</option>
+        <option name="charting.axisTitleY.text">forwarders</option>
+        <option name="charting.chart.showDataLabels">all</option>
+        <option name="charting.axisY.minimumNumber">0</option>
+        <option name="charting.axisLabelsY.integerUnits">true</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">240</option>
+      </chart>
+    </panel>
+    <panel>
+      <table>
+        <title>Collector sources</title>
+        <search>
+          <query><![CDATA[`uf_release_index` sourcetype="splunk:release:health" record_type="run" earliest=-7d | stats latest(status) AS last_status latest(error_code) AS last_error latest(http_status) AS http_status max(_time) AS last_attempt max(eval(if(in(status, "success", "unchanged"), _time, null()))) AS last_good BY collector_id source_id | eval last_error=nullif(last_error, "null"), hours_since_good=round((now()-last_good)/3600, 1) | convert timeformat="%Y-%m-%d %H:%M" ctime(last_attempt) ctime(last_good) | table source_id collector_id last_status last_error http_status last_attempt last_good hours_since_good | fields source_id last_status last_error last_good hours_since_good]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="last_status">
+          <colorPalette type="map">{"partial":#FBB315,"failed":#DC3C3D,"skipped":#C2C2C2}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Forwarders needing attention</title>
+        <search base="compliance">
+          <query><![CDATA[| where recommendation!="none" OR advisory_status="matched" OR in(support_phase, "p3_only", "expired") OR evidence_freshness!="fresh" | table hostname installed_version os advertised_version branch_version recommendation target_reason support_phase advisory_status advisory_ids evidence_freshness]]></query>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="recommendation">
+          <colorPalette type="map">{"upgrade_available":#F18A59,"review":#FBB315}</colorPalette>
+        </format>
+        <format type="color" field="support_phase">
+          <colorPalette type="map">{"p3_only":#FBB315,"expired":#DC3C3D,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="advisory_status">
+          <colorPalette type="map">{"matched":#DC3C3D,"needs_review":#FBB315,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="evidence_freshness">
+          <colorPalette type="map">{"stale_client":#FBB315,"stale_catalogue":#F18A59}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>
