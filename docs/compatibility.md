@@ -7,7 +7,7 @@
 | Collector Python | 3.7+ (standard library only) | Verified (static) | `vermin`: minimum 3.7. Tests run on CPython 3.13.18. |
 | Splunk Enterprise HF 10.2+ (Python 3.13) | `python.required = 3.13` | Expected | Inputs set `python.required` and `python.version = python3`. AppInspect 4.4.0 cloud checks pass. |
 | Splunk Enterprise HF 9.x (Python 3.9) | `python.version = python3` | Expected | `python.required` is ignored on releases that predate it; the code needs only 3.7+. Run `btool inputs list --debug` to confirm. |
-| Splunk Cloud Victoria search tier | search app only | Unverified | AppInspect `cloud` tag: 0 failures. Cloud vetting has **not** been submitted. |
+| Splunk Cloud Victoria search tier | the single package, inputs left disabled | Unverified | The package now includes the collector scripts, which Cloud vetting will examine. AppInspect `cloud` tag: 0 failures. Cloud vetting has **not** been submitted. |
 | KV Store | collections + lookups | Verified (single instance) | Writers and lookups ran on local Splunk Enterprise 10.6.2.5. Reader, `uf_release_writer` and `uf_release_approver` permissions verified there; Cloud is unverified. |
 | SPL `printf("%05d")`, `mvmap`, `in()` | Splunk 8.0+ eval functions | Verified on 10.6.2.5 | Sort keys and advisory matching produce the expected results; confirm on the Cloud stack version. |
 | Enterprise proxy (HTTP CONNECT) | explicit `http://` proxy, Basic auth optional | Verified | Real CONNECT proxy in tests (Basic auth, 407 path). Live TLS-inspecting proxy with added root CA reached all sources (see source evidence). |

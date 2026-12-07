@@ -17,7 +17,7 @@ The HF never needs `download.splunk.com`: package links are parsed and never fol
 
 ## 1. Search tier (install first)
 
-1. Install `splunk_release_inventory_search-1.0.0.spl` (verify the hash against `dist/SHA256SUMS`).
+1. Install `TA-splunk-release-inventory-1.0.0.spl` (verify the hash against `dist/SHA256SUMS`). Leave the four data inputs disabled on the search tier.
 2. If the index name differs, override the macro in `local/macros.conf`:
    ```ini
    [uf_release_index]
@@ -32,7 +32,7 @@ The HF never needs `download.splunk.com`: package links are parsed and never fol
 
 ## 2. Heavy forwarder
 
-1. Install `TA-splunk-release-inventory-1.0.0.spl`. All inputs ship `disabled = 1`.
+1. Install the same `TA-splunk-release-inventory-1.0.0.spl`. All inputs ship `disabled = 1`. The scheduled searches in the package also ship disabled; leave them disabled on the HF.
 2. **Proxy and trust**: create `$SPLUNK_HOME/etc/apps/TA-splunk-release-inventory/local/release_inventory.conf`:
    ```ini
    [general]

@@ -1,8 +1,8 @@
 # Licoryx Splunk Release Inventory
 
-App IDs: `TA-splunk-release-inventory` (heavy forwarder add-on) and `splunk_release_inventory_search` (search app).
+One package, app ID `TA-splunk-release-inventory`, installed on both the search tier and one designated heavy forwarder.
 
-Splunk add-on pair that answers, for each supported Universal Forwarder (UF) platform:
+Splunk app that answers, for each supported Universal Forwarder (UF) platform:
 
 1. Which UF package is **currently advertised**?
 2. What is the **newest published patch in each branch**?
@@ -10,10 +10,12 @@ Splunk add-on pair that answers, for each supported Universal Forwarder (UF) pla
 
 It collects vendor metadata only. It **never** downloads installers, installs software or changes Deployment Server classes.
 
-| Package | Install on | Contents |
+| Package | Install on | What is used there |
 |---|---|---|
-| `TA-splunk-release-inventory-1.0.0.spl` | **One** designated heavy forwarder (HF) | Four disabled-by-default Python modular inputs, validation, checkpointing, logging, event emission |
-| `splunk_release_inventory_search-1.0.0.spl` | Splunk Cloud search tier (one writer stack) | JSON extraction, KV Store collections and lookups, macros, scheduled reconciliation searches, health checks, compliance reports |
+| `TA-splunk-release-inventory-1.0.0.spl` | Search tier (one writer stack) | Dashboards, JSON extraction, KV Store collections and lookups, macros, scheduled reconciliation searches, health checks, compliance reports. Leave the inputs disabled here. |
+| the same file | **One** designated heavy forwarder (HF) | Four disabled-by-default Python modular inputs, validation, checkpointing, logging, event emission. Enable the inputs here only. |
+
+The same package carries both halves. The collector code is therefore present on the search tier, but it does nothing unless an input is enabled.
 
 Built packages, `SHA256SUMS` and `release-manifest.json` are in [`dist/`](dist/). Builds are reproducible (`SOURCE_DATE_EPOCH`).
 
@@ -47,10 +49,10 @@ Key behaviours:
 ## Repository layout
 
 ```
-TA-splunk-release-inventory/        HF add-on (bin/, default/, README/*.spec, metadata/)
+TA-splunk-release-inventory/        the app (bin/, default/, lookups/, README/*.spec, metadata/)
   bin/release_inventory/            http_client, packages, lifecycle, advisories, versions, state, events,
                                     collectors, modinput, config, htmlblocks, log, compliance (reference)
-splunk_release_inventory_search/    search-tier app (props, collections, transforms, macros, savedsearches)
+  default/                          inputs, props, collections, transforms, macros, savedsearches, data/ui (dashboards)
 tests/{fixtures,unit,integration}/  offline, synthetic fixtures; 155 tests
 tools/                              build.py, check_knowledge.py, gen_views.py (dashboards), source_discovery.py, sample_events.py,
                                     e2e_splunk.py (end-to-end check on a disposable test instance)
@@ -81,4 +83,4 @@ The collector uses only the Python standard library (minimum Python 3.7, checked
 
 ## Status
 
-This is a 1.0.0 build with a full offline test suite and AppInspect results. Both packages were installed and run on a **local single-instance** Splunk Enterprise 10.6.2.5 trial against the live vendor sources ([screenshots](docs/screenshots/)). **It has not been deployed** to an HF or Splunk Cloud. Splunk Cloud vetting, the HF end-to-end run, the scheduled SPL on a live search head and full advisory coverage are **not** claimed. See the [validation record](docs/validation-record.md) for the remaining items.
+This is a 1.0.0 build with a full offline test suite and AppInspect results. The package was installed and run on a **local single-instance** Splunk Enterprise 10.6.2.5 trial against the live vendor sources ([screenshots](docs/screenshots/)). **It has not been deployed** to an HF or Splunk Cloud. Splunk Cloud vetting, the HF end-to-end run, the scheduled SPL on a live search head and full advisory coverage are **not** claimed. See the [validation record](docs/validation-record.md) for the remaining items.

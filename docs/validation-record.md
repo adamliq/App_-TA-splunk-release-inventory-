@@ -6,8 +6,7 @@ Date: 2026-12-05 (UTC). Environment: Linux build container, CPython 3.13.18, Ope
 
 | Package | SHA-256 | AppInspect 4.4.0 (`--mode precert --included-tags cloud`) |
 |---|---|---|
-| `TA-splunk-release-inventory-1.0.0.spl` | see `dist/SHA256SUMS` | error 0, **failure 0**, warning 3, skipped 1, success 92 |
-| `splunk_release_inventory_search-1.0.0.spl` | see `dist/SHA256SUMS` | error 0, **failure 0**, warning 2, skipped 2, success 96 |
+| `TA-splunk-release-inventory-1.0.0.spl` (single package: collector, search-tier objects and dashboards) | see `dist/SHA256SUMS` | error 0, **failure 0**, warning 5, skipped 2, success 122 |
 
 Full reports: `docs/evidence/*.appinspect.json`. Builds are reproducible: two consecutive builds give identical hashes, as asserted in the tests. The packaged configuration is verified after build: one top directory, no `local/`, no caches or tests, consistent versions, `check_for_updates` not disabled, every input `disabled = 1`, every scheduled search disabled, and no alert actions.
 
@@ -28,7 +27,7 @@ An earlier TA iteration failed `check_modular_inputs_python_required`. It is fix
 | 4. HF integration | scheme, validation, disabled defaults, proxy auth, CA failure, 304, 429, 5xx, login HTML, malformed feed, interrupted writes, restart, parallel stanzas, no leaked secrets | `tests/integration/test_modinput.py`, `test_http_client.py`, `test_collectors.py`, `test_packaging.py` | Pass, against a **local** TLS server and CONNECT proxy. **Also run inside splunkd** on the local instance (see below). |
 | 5. Search integration | duplicate and late records, missing manifest, partial snapshot, disappearance, backfill, stale HF, rollback; failed runs cannot clear good records or approvals | Collector side: `test_collectors.py` (failed runs publish nothing and keep the checkpoint; disappearance needs 2 complete snapshots; bounded backfill and resume). SPL: `tools/check_knowledge.py` (static) | Collector side passes. **SPL executed** on the local instance against live data: activation, catalogue, prune, latest, lifecycle and advisories writers all succeed; Unreconciled manifests is empty. Duplicate/late/rollback SPL paths were **not** exercised live. |
 | 6. Compliance | current, branch-current, behind, ahead, unknown arch, stale client, unapproved current, multiple advisories | `tests/unit/test_compliance.py` with `tests/fixtures/inventory/labels.csv` against the Python reference | Pass (Python reference). The SPL report **executes** on the local instance and gives the expected shape (current, behind, ahead_unverified, unknown_platform). Label-for-label parity was **not** checked: `labels.csv` assumes the synthetic catalogue and a fixed test clock. |
-| 7. Packaging | unit tests, btool, AppInspect, clean installs | `tools/build.py`, AppInspect above | Tests and AppInspect pass. `btool check` clean and both packages install cleanly on Splunk Enterprise 10.6.2.5. |
+| 7. Packaging | unit tests, btool, AppInspect, clean installs | `tools/build.py`, AppInspect above | Tests and AppInspect pass. `btool check` clean and the package installs cleanly on Splunk Enterprise 10.6.2.5. |
 
 Additional evidence:
 - `vermin` reports a minimum of Python 3.7 for the collector.
@@ -43,6 +42,7 @@ A throwaway `splunk/splunk` container (Splunk Enterprise **10.6.2.5**, trial lic
 |---|---|
 | Fresh install of both `.spl` files, `btool check`, in-place upgrade | Clean |
 | Dashboards (five Simple XML views and the app navigation) | All five render on 10.6.2.5 with no panel errors or search warnings against live collector data and the synthetic inventory ([screenshots 20–24](screenshots/)). Filters and drilldowns were not clicked through. |
+| Single combined package (2026-12-07) | The two earlier apps were merged into one. On the same instance the old search app was removed, the combined package installed and Splunk restarted: `tools/e2e_splunk.py --skip-collect` passes 50 of 51 checks (the one failure is a CDN `access_denied` on `previous`), and all five dashboards render with no panel errors. Not tested: a fresh container with only the combined package, and a split search head / heavy forwarder pair. |
 | Scheme registration and Settings > Data inputs forms | All four inputs listed and editable ([screenshots](screenshots/)) |
 | REST validation | Unknown `proxy_profile` and `timeout_seconds=0` rejected |
 | `uf_current` / `uf_previous` | success: 21 / 1,591 packages. Later runs: HTTP 304, `unchanged`, no new snapshot |

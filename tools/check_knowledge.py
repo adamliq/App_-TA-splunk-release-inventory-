@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static consistency checks for splunk_release_inventory_search.
+"""Static consistency checks for the search-tier objects in TA-splunk-release-inventory.
 
 Not a substitute for btool or a live search head: it checks that macros,
 lookups and KV fields referenced by searches are defined consistently.
@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import confparse  # noqa: E402
 
-APP = os.environ.get("UF_RELEASE_SEARCH_APP") or os.path.join(ROOT, "splunk_release_inventory_search")
+APP = os.environ.get("UF_RELEASE_SEARCH_APP") or os.path.join(ROOT, "TA-splunk-release-inventory")
 MACRO_REF = re.compile(r"`([A-Za-z0-9_]+)(?:\(([^`]*)\))?`")
 LOOKUP_REF = re.compile(r"\b(inputlookup|outputlookup|lookup)\s+(?:[a-z_]+=\S+\s+)*([A-Za-z0-9_]+)")
 BUILTIN_SPL = {"uf_release"}

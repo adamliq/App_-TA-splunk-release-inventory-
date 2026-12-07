@@ -2,18 +2,10 @@
   "packages": [
     {
       "app": "TA-splunk-release-inventory",
-      "bytes": 39681,
+      "bytes": 54040,
       "file": "TA-splunk-release-inventory-1.0.0.spl",
-      "file_count": 25,
-      "sha256": "a25535e3a028fcfad02b3af745f34edac141d99111db7d3ff8ea978ff44afa37",
-      "verification_problems": []
-    },
-    {
-      "app": "splunk_release_inventory_search",
-      "bytes": 15320,
-      "file": "splunk_release_inventory_search-1.0.0.spl",
-      "file_count": 15,
-      "sha256": "32e8fce887207aaf6983f2aa75e26006286c276f2db4412d0cb4be39f3ea75c1",
+      "file_count": 37,
+      "sha256": "d799052f1d9c9025260d204253621dae78be9e84027038a8e8de39ac554cc7d8",
       "verification_problems": []
     }
   ],
