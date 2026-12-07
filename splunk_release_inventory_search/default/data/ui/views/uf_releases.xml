@@ -1,0 +1,147 @@
+<form version="1.1" theme="light">
+  <label>Releases and support</label>
+  <description>The newest published patch in each branch for a platform, and the vendor support dates per branch. Support dates apply to the product branch only.</description>
+  <fieldset submitButton="false" autoRun="true">
+    <input type="dropdown" token="p_os" searchWhenChanged="true">
+      <label>OS</label>
+      <default>linux</default>
+      <fieldForLabel>os</fieldForLabel>
+      <fieldForValue>os</fieldForValue>
+      <search>
+        <query><![CDATA[| inputlookup uf_release_latest | stats count BY os | fields os]]></query>
+      </search>
+    </input>
+    <input type="dropdown" token="p_arch" searchWhenChanged="true">
+      <label>Architecture</label>
+      <default>x86_64</default>
+      <fieldForLabel>arch</fieldForLabel>
+      <fieldForValue>arch</fieldForValue>
+      <search>
+        <query><![CDATA[| inputlookup uf_release_latest | stats count BY arch | fields arch]]></query>
+      </search>
+    </input>
+    <input type="dropdown" token="p_type" searchWhenChanged="true">
+      <label>Package type</label>
+      <default>tgz</default>
+      <fieldForLabel>package_type</fieldForLabel>
+      <fieldForValue>package_type</fieldForValue>
+      <search>
+        <query><![CDATA[| inputlookup uf_release_latest | stats count BY package_type | fields package_type]]></query>
+      </search>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <single>
+        <title>Advertised version</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_latest | sort 0 - advertised_sort_key | head 1 | fields advertised_version]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">newest UF on the download page</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Platforms tracked</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_latest | stats dc(eval(os."/".arch."/".package_type)) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">OS, architecture and package type</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Packages in catalogue</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_catalogue | stats dc(record_id) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">active and previous generation</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Ambiguous platforms</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_latest | stats sum(ambiguous) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">two builds of one version</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Stale catalogue entries</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_latest | stats sum(catalogue_stale) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">collector has not refreshed</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Newest patch per branch for $p_os$ / $p_arch$ / $p_type$</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_latest where os=$p_os|s$ arch=$p_arch|s$ package_type=$p_type|s$ | lookup uf_release_lifecycle product branch OUTPUT normal_support_end final_support_end | eval today=`uf_today`, support_phase=`uf_support_phase(today, normal_support_end, final_support_end)` | eval days_to_final_end=if(isnotnull(final_support_end), round((strptime(final_support_end, "%Y-%m-%d") - strptime(today, "%Y-%m-%d"))/86400, 0), null()) | eval is_advertised=if(branch_sort_key=advertised_sort_key, "yes", "no") | sort 0 - branch_sort_key | table branch branch_version is_advertised advertised_version support_phase normal_support_end final_support_end days_to_final_end ambiguous historical_above_advertised]]></query>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="support_phase">
+          <colorPalette type="map">{"p3_only":#FBB315,"expired":#DC3C3D,"unknown":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="is_advertised">
+          <colorPalette type="map">{"yes":#D6E6F8}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Packages for the selected platform (newest first)</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_catalogue where os=$p_os|s$ arch=$p_arch|s$ package_type=$p_type|s$ | dedup record_id | sort 0 - version_sort_key | eval first_seen=strftime(first_seen_epoch, "%Y-%m-%d"), last_seen=strftime(last_seen_epoch, "%Y-%m-%d") | table version branch build filename source_id first_seen last_seen]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+      </table>
+    </panel>
+    <panel>
+      <table>
+        <title>Vendor support dates by branch</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_lifecycle | eval today=`uf_today`, support_phase=`uf_support_phase(today, normal_support_end, final_support_end)` | eval days_to_final_end=if(isnotnull(final_support_end), round((strptime(final_support_end, "%Y-%m-%d") - strptime(today, "%Y-%m-%d"))/86400, 0), null()) | eval k=`uf_version_sort_key(branch.".0")` | sort 0 - k | table branch ga_date normal_support_end final_support_end support_phase days_to_final_end exceptions_raw]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="support_phase">
+          <colorPalette type="map">{"p3_only":#FBB315,"expired":#DC3C3D,"unknown":#C2C2C2}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

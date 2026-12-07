@@ -1,10 +1,17 @@
 <nav search_view="search">
-  <view name="search" default="true" />
-  <collection label="UF Release Inventory">
+  <view name="uf_overview" default="true" />
+  <view name="uf_compliance" />
+  <view name="uf_releases" />
+  <view name="uf_advisories" />
+  <view name="uf_collector_health" />
+  <collection label="Reports">
     <saved name="uf_release - Compliance report" />
     <saved name="uf_release - Advisory matches detail" />
+    <saved name="uf_release - Advisory review queue" />
     <saved name="uf_release - Collector health" />
+    <saved name="uf_release - Unreconciled manifests" />
     <saved name="uf_release - Smoke test" />
+    <view name="reports" />
   </collection>
-  <view name="reports" />
+  <view name="search" />
 </nav>

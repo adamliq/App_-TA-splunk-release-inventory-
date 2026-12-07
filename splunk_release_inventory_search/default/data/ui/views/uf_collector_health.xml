@@ -1,0 +1,142 @@
+<form version="1.1" theme="light">
+  <label>Collector health</label>
+  <description>Whether each collector source is reporting, what it last returned, and whether every published snapshot reconciled with its manifest.</description>
+  <row>
+    <panel>
+      <single>
+        <title>Sources reporting</title>
+        <search>
+          <query><![CDATA[`uf_release_index` sourcetype="splunk:release:health" record_type="run" earliest=-7d | stats dc(source_id) AS n]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">of 4, last 7 days</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Collector alerts</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Collector health" | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">expected sources missing or stale</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Unreconciled manifests</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Unreconciled manifests" | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">snapshots that did not match their manifest</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Failed runs</title>
+        <search>
+          <query><![CDATA[`uf_release_index` sourcetype="splunk:release:health" record_type="run" status="failed" earliest=-24h | stats count]]></query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="numberPrecision">0</option>
+        <option name="underLabel">last 24 hours</option>
+        <option name="useColors">1</option>
+        <option name="colorMode">block</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x0AAC23","0xDC3C3D"]</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Sources</title>
+        <search>
+          <query><![CDATA[`uf_release_index` sourcetype="splunk:release:health" record_type="run" earliest=-7d | stats latest(status) AS last_status latest(error_code) AS last_error latest(http_status) AS http_status max(_time) AS last_attempt max(eval(if(in(status, "success", "unchanged"), _time, null()))) AS last_good BY collector_id source_id | eval last_error=nullif(last_error, "null"), hours_since_good=round((now()-last_good)/3600, 1) | convert timeformat="%Y-%m-%d %H:%M" ctime(last_attempt) ctime(last_good) | table source_id collector_id last_status last_error http_status last_attempt last_good hours_since_good]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="last_status">
+          <colorPalette type="map">{"partial":#FBB315,"failed":#DC3C3D,"skipped":#C2C2C2}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Active generations</title>
+        <search>
+          <query><![CDATA[| inputlookup uf_release_active | eval activated=strftime(activated_at, "%Y-%m-%d %H:%M"), pinned=if(pinned=1, "pinned", "no") | table source_id generation previous_generation indexed_records activated last_status pinned]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="last_status">
+          <colorPalette type="map">{"partial":#FBB315,"failed":#DC3C3D,"skipped":#C2C2C2}</colorPalette>
+        </format>
+        <format type="color" field="pinned">
+          <colorPalette type="map">{"pinned":#FBB315}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Collector alerts (empty when healthy)</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Collector health"]]></query>
+        </search>
+        <option name="count">5</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+      </table>
+    </panel>
+    <panel>
+      <table>
+        <title>Unreconciled manifests (empty when healthy)</title>
+        <search>
+          <query><![CDATA[| savedsearch "uf_release - Unreconciled manifests"]]></query>
+        </search>
+        <option name="count">5</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Recent runs</title>
+        <search>
+          <query><![CDATA[`uf_release_index` sourcetype="splunk:release:health" record_type="run" earliest=-7d | eval error_code=nullif(error_code, "null"), time=strftime(_time, "%Y-%m-%d %H:%M:%S") | sort 0 - _time | table time source_id status http_status error_code record_count elapsed_ms validation_outcome lost_state]]></query>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="status">
+          <colorPalette type="map">{"partial":#FBB315,"failed":#DC3C3D,"skipped":#C2C2C2}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

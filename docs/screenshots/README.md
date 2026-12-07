@@ -17,3 +17,10 @@ Captured from a throwaway single-instance trial container with the final 1.0.0 p
 | `10b-compliance-decisions.png` | Compliance decision columns: current, behind, `ahead_unverified`, `unknown_platform` |
 | `11-advisory-review-queue.png` | **Advisory review queue**: 10 records needing a human decision |
 | `12-collector-health.png` | **Collector health** search: no alerts (empty is the healthy state) |
+| `20-dashboard-overview.png` | **Overview** dashboard: advertised version, forwarders behind, advisory and support tiles, collector sources, forwarders needing attention |
+| `21-dashboard-compliance.png` | **Compliance** dashboard: filters, tiles, branch and recommendation charts, per-forwarder table |
+| `22-dashboard-releases.png` | **Releases and support** dashboard for linux/x86_64/tgz: newest patch per branch with support phase, packages, vendor support dates |
+| `23-dashboard-advisories.png` | **Security advisories** dashboard: UF advisories, matched forwarders (none in the fixture), review queue |
+| `24-dashboard-collector-health.png` | **Collector health** dashboard: sources, active generations, alerts, recent runs (shows the CDN `access_denied` refusals on `current`) |
+
+Dashboards 20–24 were captured on 2026-12-07 UTC from the same instance.

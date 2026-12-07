@@ -18,7 +18,7 @@ AppInspect warnings, accepted:
 
 An earlier TA iteration failed `check_modular_inputs_python_required`. It is fixed by setting both `python.required = 3.13` and `python.version = python3`.
 
-## Test results — `python3 -m pytest -q tests`: **154 passed**
+## Test results — `python3 -m pytest -q tests`: **155 passed**
 
 | Build stage | Required proof | Covered by | Result |
 |---|---|---|---|
@@ -42,6 +42,7 @@ A throwaway `splunk/splunk` container (Splunk Enterprise **10.6.2.5**, trial lic
 | Check | Result |
 |---|---|
 | Fresh install of both `.spl` files, `btool check`, in-place upgrade | Clean |
+| Dashboards (five Simple XML views and the app navigation) | All five render on 10.6.2.5 with no panel errors or search warnings against live collector data and the synthetic inventory ([screenshots 20–24](screenshots/)). Filters and drilldowns were not clicked through. |
 | Scheme registration and Settings > Data inputs forms | All four inputs listed and editable ([screenshots](screenshots/)) |
 | REST validation | Unknown `proxy_profile` and `timeout_seconds=0` rejected |
 | `uf_current` / `uf_previous` | success: 21 / 1,591 packages. Later runs: HTTP 304, `unchanged`, no new snapshot |

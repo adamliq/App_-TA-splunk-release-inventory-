@@ -69,3 +69,27 @@ def test_knowledge_object_checks(tmp_path):
                          env=dict(os.environ, UF_RELEASE_SEARCH_APP=str(copy)))
     assert bad.returncode == 1
     assert "uf_tomorrow" in bad.stdout and "uf_release_missing" in bad.stdout
+
+
+def test_dashboards_are_generated_and_consistent(tmp_path):
+    """Committed views equal the generator's output, and bad references are caught."""
+    import filecmp
+    ui = os.path.join(ROOT, "splunk_release_inventory_search", "default", "data", "ui")
+    before = str(tmp_path / "before")
+    shutil.copytree(ui, before)
+    gen = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_views.py")], capture_output=True, text=True)
+    assert gen.returncode == 0, gen.stderr
+    cmp = filecmp.dircmp(before, ui)
+    assert not cmp.diff_files and not cmp.left_only and not cmp.right_only
+    views = filecmp.dircmp(os.path.join(before, "views"), os.path.join(ui, "views"))
+    assert not views.diff_files and len(views.common_files) == 5
+
+    script = os.path.join(ROOT, "tools", "check_knowledge.py")
+    copy = tmp_path / "app"
+    shutil.copytree(os.path.join(ROOT, "splunk_release_inventory_search"), str(copy))
+    v = copy / "default" / "data" / "ui" / "views" / "uf_overview.xml"
+    v.write_text(v.read_text().replace('version="1.1"', 'version="1.0"').replace(
+        'savedsearch "uf_release - Collector health"', 'savedsearch "uf_release - Missing"'))
+    bad = subprocess.run([sys.executable, script], capture_output=True, text=True,
+                         env=dict(os.environ, UF_RELEASE_SEARCH_APP=str(copy)))
+    assert bad.returncode == 1 and "version=" in bad.stdout and "uf_release - Missing" in bad.stdout
