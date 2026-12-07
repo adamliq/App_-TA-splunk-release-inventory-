@@ -2,7 +2,7 @@
 
 ## 1.0.0 — unreleased (build specification implementation)
 
-### TA-splunk-release-inventory (heavy forwarder)
+### licoryx_splunk_release_inventory (heavy forwarder)
 - Four modular inputs, all disabled by default: `splunk_current_releases`, `splunk_previous_releases`, `splunk_product_lifecycle` and `splunk_security_advisories`. Scheme discovery, external argument validation, XML streaming and clean exit, on a standard-library-only implementation of the protocol.
 - Bounded HTTPS client. Verification is always on, with an optional enterprise CA bundle. An explicit proxy with optional Basic auth (credentials from `storage/passwords`) ignores environment proxy variables. Redirects are HTTPS only to approved hosts. Size, duration and retry limits apply; `Retry-After` is honoured for 429; 5xx and network errors back off with jitter. ETag and Last-Modified are supported, and login or interstitial pages are rejected.
 - Package parser with exact-host validation, filename/path version check, longest-suffix match, exclusion of signatures and checksums, architecture normalisation, OS-variant capture (for example `freebsd14`) and quarantine counts.
@@ -22,7 +22,8 @@
 - Inventory adapters: synthetic fixture (default), indexer `tcpin_connections` metrics, and Deployment Server REST. Upstream field names must be verified.
 
 ### One package
-- The heavy-forwarder add-on and the search app are merged into a single app, `TA-splunk-release-inventory`, labelled **Licoryx Splunk Release Inventory**. Install the same `.spl` on the search tier and on the one designated heavy forwarder; enable the inputs only on the heavy forwarder.
+- The app ID, folder and package file are `licoryx_splunk_release_inventory`, and the display name is **Licoryx Splunk release inventory**. Earlier builds used the ID `TA-splunk-release-inventory`; this one installs as a new app, so remove the old one first. The proxy credential realm is now `licoryx_splunk_release_inventory`.
+- The heavy-forwarder add-on and the search app are merged into a single app, `licoryx_splunk_release_inventory`, labelled **Licoryx Splunk release inventory**. Install the same `.spl` on the search tier and on the one designated heavy forwarder; enable the inputs only on the heavy forwarder.
 - `splunk_release_inventory_search` no longer exists. An instance that has it must remove it, then rebuild the KV Store lookups by running the writer searches (the collections belonged to the removed app).
 - Index, sourcetypes and knowledge-object names are unchanged. Collector configuration (`inputs`, `release_inventory`, stored passwords) is readable by admins only.
 

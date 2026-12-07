@@ -1,6 +1,6 @@
-# Licoryx Splunk Release Inventory
+# Licoryx Splunk release inventory
 
-One package, app ID `TA-splunk-release-inventory`, installed on both the search tier and one designated heavy forwarder.
+One package, app ID `licoryx_splunk_release_inventory`, installed on both the search tier and one designated heavy forwarder.
 
 Splunk app that answers, for each supported Universal Forwarder (UF) platform:
 
@@ -12,7 +12,7 @@ It collects vendor metadata only. It **never** downloads installers, installs so
 
 | Package | Install on | What is used there |
 |---|---|---|
-| `TA-splunk-release-inventory-1.0.0.spl` | Search tier (one writer stack) | Dashboards, JSON extraction, KV Store collections and lookups, macros, scheduled reconciliation searches, health checks, compliance reports. Leave the inputs disabled here. |
+| `licoryx_splunk_release_inventory-1.0.0.spl` | Search tier (one writer stack) | Dashboards, JSON extraction, KV Store collections and lookups, macros, scheduled reconciliation searches, health checks, compliance reports. Leave the inputs disabled here. |
 | the same file | **One** designated heavy forwarder (HF) | Four disabled-by-default Python modular inputs, validation, checkpointing, logging, event emission. Enable the inputs here only. |
 
 The same package carries both halves. The collector code is therefore present on the search tier, but it does nothing unless an input is enabled.
@@ -49,7 +49,7 @@ Key behaviours:
 ## Repository layout
 
 ```
-TA-splunk-release-inventory/        the app (bin/, default/, lookups/, README/*.spec, metadata/)
+licoryx_splunk_release_inventory/        the app (bin/, default/, lookups/, README/*.spec, metadata/)
   bin/release_inventory/            http_client, packages, lifecycle, advisories, versions, state, events,
                                     collectors, modinput, config, htmlblocks, log, compliance (reference)
   default/                          inputs, props, collections, transforms, macros, savedsearches, data/ui (dashboards)

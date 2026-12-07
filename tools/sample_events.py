@@ -12,7 +12,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "TA-splunk-release-inventory", "bin"))
+sys.path.insert(0, os.path.join(ROOT, "licoryx_splunk_release_inventory", "bin"))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 from conftest import FakeClient, fixture_bytes, fixture_text  # noqa: E402

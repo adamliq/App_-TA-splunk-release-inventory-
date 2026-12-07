@@ -27,7 +27,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-TA = "TA-splunk-release-inventory"
+TA = "licoryx_splunk_release_inventory"
 SA = TA  # one package
 INPUTS = [
     ("current", "splunk_current_releases", "uf_current", 21600, {}),

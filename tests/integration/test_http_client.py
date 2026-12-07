@@ -276,7 +276,7 @@ def test_profile_resolution(tmp_path, pki):
     (tmp_path / "local" / "release_inventory.conf").write_text(
         "[proxy:corporate]\nproxy_url = http://proxy.internal:8080\nusername = svc\nca_bundle = %s\n"
         "[proxy:open]\nproxy_url = http://proxy.internal:3128\n" % pki["ca"])
-    store = {("TA-splunk-release-inventory", "svc"): "pw"}
+    store = {("licoryx_splunk_release_inventory", "svc"): "pw"}
     lookup = lambda realm, user: store.get((realm, user))
     p = config.resolve_profile("corporate", lookup, str(tmp_path))
     assert p.mode == "authenticated_proxy" and p.password == "pw" and "pw" not in repr(p)

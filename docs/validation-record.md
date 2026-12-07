@@ -6,7 +6,7 @@ Date: 2026-12-05 (UTC). Environment: Linux build container, CPython 3.13.18, Ope
 
 | Package | SHA-256 | AppInspect 4.4.0 (`--mode precert --included-tags cloud`) |
 |---|---|---|
-| `TA-splunk-release-inventory-1.0.0.spl` (single package: collector, search-tier objects and dashboards) | see `dist/SHA256SUMS` | error 0, **failure 0**, warning 5, skipped 2, success 122 |
+| `licoryx_splunk_release_inventory-1.0.0.spl` (single package: collector, search-tier objects and dashboards) | see `dist/SHA256SUMS` | error 0, **failure 0**, warning 5, skipped 2, success 122 |
 
 Full reports: `docs/evidence/*.appinspect.json`. Builds are reproducible: two consecutive builds give identical hashes, as asserted in the tests. The packaged configuration is verified after build: one top directory, no `local/`, no caches or tests, consistent versions, `check_for_updates` not disabled, every input `disabled = 1`, every scheduled search disabled, and no alert actions.
 
@@ -42,7 +42,7 @@ A throwaway `splunk/splunk` container (Splunk Enterprise **10.6.2.5**, trial lic
 |---|---|
 | Fresh install of both `.spl` files, `btool check`, in-place upgrade | Clean |
 | Dashboards (five Simple XML views and the app navigation) | All five render on 10.6.2.5 with no panel errors or search warnings against live collector data and the synthetic inventory ([screenshots 20–24](screenshots/)). Filters and drilldowns were not clicked through. |
-| Single combined package (2026-12-07) | The two earlier apps were merged into one. On the same instance the old search app was removed, the combined package installed and Splunk restarted: `tools/e2e_splunk.py --skip-collect` passes 50 of 51 checks (the one failure is a CDN `access_denied` on `previous`), and all five dashboards render with no panel errors. Not tested: a fresh container with only the combined package, and a split search head / heavy forwarder pair. |
+| Single combined package (2026-12-07) | The two earlier apps were merged into one. On the same instance the old search app was removed, the combined package installed and Splunk restarted: `tools/e2e_splunk.py --skip-collect` passes 50 of 51 checks (the one failure is a CDN `access_denied` on `previous`), and all five dashboards render with no panel errors. The app was then renamed to `licoryx_splunk_release_inventory`, installed as a new app in place of the old one, and the same checks repeated with the same result (50 of 51; `current` and `previous` showed CDN `access_denied`). The collector inputs were **not** re-run under the new app ID. Not tested: a fresh container with only this package, and a split search head / heavy forwarder pair. |
 | Scheme registration and Settings > Data inputs forms | All four inputs listed and editable ([screenshots](screenshots/)) |
 | REST validation | Unknown `proxy_profile` and `timeout_seconds=0` rejected |
 | `uf_current` / `uf_previous` | success: 21 / 1,591 packages. Later runs: HTTP 304, `unchanged`, no new snapshot |

@@ -16,7 +16,7 @@ import os
 import xml.dom.minidom
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "TA-splunk-release-inventory", "default", "data", "ui")
+UI = os.path.join(ROOT, "licoryx_splunk_release_inventory", "default", "data", "ui")
 
 # Reserved status colours (good / warning / serious / critical) and a neutral.
 G, W, S, C, N = "#0AAC23", "#FBB315", "#F18A59", "#DC3C3D", "#C2C2C2"

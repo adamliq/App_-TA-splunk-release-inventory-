@@ -1,4 +1,4 @@
-# Modular input parameters for TA-splunk-release-inventory.
+# Modular input parameters for licoryx_splunk_release_inventory.
 # Shared parameters (all four schemes):
 #   timeout_seconds          = <integer 5-300>  Per request timeout. Default 30.
 #   max_retries              = <integer 0-10>   Retries for 429/5xx/network errors. Default 3.
