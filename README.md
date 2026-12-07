@@ -1,4 +1,6 @@
-# TA-splunk-release-inventory
+# Licoryx Splunk Release Inventory
+
+App IDs: `TA-splunk-release-inventory` (heavy forwarder add-on) and `splunk_release_inventory_search` (search app).
 
 Splunk add-on pair that answers, for each supported Universal Forwarder (UF) platform:
 

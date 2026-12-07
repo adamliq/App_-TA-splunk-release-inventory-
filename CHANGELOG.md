@@ -21,6 +21,9 @@
 - Collector health for expected inputs (missed intervals and stopped HF), unreconciled manifests, the advisory review queue, the smoke test, the compliance report and the advisory match detail.
 - Inventory adapters: synthetic fixture (default), indexer `tcpin_connections` metrics, and Deployment Server REST. Upstream field names must be verified.
 
+### Display names
+- The apps are labelled **Licoryx Splunk Release Inventory** (search app) and **Licoryx Splunk Release Inventory Add-on** (heavy forwarder). App IDs, folder names, package file names, index, sourcetypes and knowledge-object names are unchanged, so this is an in-place upgrade.
+
 ### Dashboards and navigation
 - Five Simple XML dashboards in the search app: Overview (default), Compliance, Releases and support, Security advisories and Collector health, with a Reports menu for the saved searches. They read the same lookups and saved searches as the reports and write nothing.
 - Colour marks exceptions only and every status is also shown as text. A banner states when the installed inventory is the synthetic fixture.
