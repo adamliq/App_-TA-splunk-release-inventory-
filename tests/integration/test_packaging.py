@@ -82,7 +82,7 @@ def test_dashboards_are_generated_and_consistent(tmp_path):
     cmp = filecmp.dircmp(before, ui)
     assert not cmp.diff_files and not cmp.left_only and not cmp.right_only
     views = filecmp.dircmp(os.path.join(before, "views"), os.path.join(ui, "views"))
-    assert not views.diff_files and len(views.common_files) == 5
+    assert not views.diff_files and len(views.common_files) == 6
 
     script = os.path.join(ROOT, "tools", "check_knowledge.py")
     copy = tmp_path / "app"

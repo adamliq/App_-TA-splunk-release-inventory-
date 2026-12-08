@@ -284,12 +284,85 @@ def health():
                    fmts=[cmap("status", RUN)], count=15)))
 
 
+APP = "licoryx_splunk_release_inventory"
+SCHEMES = (("splunk_current_releases", "Current releases", "the newest forwarder on the download page"),
+           ("splunk_previous_releases", "Previous releases", "every older forwarder package"),
+           ("splunk_product_lifecycle", "Product lifecycle", "vendor support dates per branch"),
+           ("splunk_security_advisories", "Security advisories", "vendor security bulletins"))
+# What to do for each error code a collector run can report (runbook, section 6).
+ADVICE = (
+    ("access_denied", "The vendor website refused the request (HTTP 403). Nothing is wrong with the input settings. "
+                      "The last good data is kept and the next interval retries. If it never succeeds from this "
+                      "network, raise it with your proxy team or Splunk Support."),
+    ("proxy_access_denied", "Your proxy refused the connection. Ask the proxy team to allow www.splunk.com and "
+                            "advisory.splunk.com for this heavy forwarder."),
+    ("proxy_auth_required", "The proxy rejected the stored credential. Check the proxy profile and its password."),
+    ("proxy_config_invalid", "The proxy profile is incomplete. Check local/release_inventory.conf."),
+    ("tls_verification_failed", "The certificate could not be verified. Point ca_bundle at your inspection root "
+                                "certificate. Never disable verification."),
+    ("timeout", "The site did not answer in time. The next interval retries."),
+    ("network_error", "The connection failed. Check DNS, routing and the proxy profile."),
+    ("rate_limited", "The site asked the collector to slow down. The next interval retries."),
+    ("server_error", "The site returned a server error. The next interval retries."),
+    ("login_page_detected", "A sign-in or interstitial page was served instead of the data. Check the proxy."),
+    ("config_invalid", "The input or release_inventory.conf settings are invalid. Open the input and correct them."),
+    ("response_too_large", "Raise max_response_bytes on that input."),
+)
+
+
+def setup():
+    m = "../../manager/%s/" % APP  # relative, so locale and root_endpoint prefixes are kept
+    inputs = "".join('<li><a href="%sdata/inputs/%s" target="_blank">%s</a> &#8212; %s</li>' % (m, s, label, what)
+                     for s, label, what in SCHEMES)
+    rest = " | append [ ".join(
+        '| rest splunk_server=local count=0 /servicesNS/-/%s/data/inputs/%s | eval scheme="%s"' % (APP, s, s)
+        for s, _l, _w in SCHEMES) + " ]" * (len(SCHEMES) - 1)
+    advice = "case(" + ", ".join('last_error=="%s", "%s"' % kv for kv in ADVICE) + (
+        ', isnull(last_error) AND in(last_status, "success", "unchanged"), "Healthy. Nothing to do.", '
+        'true(), "See the runbook, section 6 (Recovery).")')
+    view("uf_setup", "Setup",
+         "Where to configure the app. One package serves both tiers: the search tier needs the index, roles and "
+         "scheduled searches; the one designated heavy forwarder needs the four data inputs.",
+         row('<panel><title>1. Search tier</title><html><ol>'
+             '<li><a href="%sdata/indexes" target="_blank">Indexes</a> &#8212; create <code>splunk_release_inventory</code>, '
+             'or point the <code>uf_release_index</code> <a href="%sdata/macros" target="_blank">macro</a> at your index.</li>'
+             '<li><a href="%sauthorization/roles" target="_blank">Roles</a> &#8212; create <code>uf_release_writer</code> '
+             '(owns the writer searches) and <code>uf_release_approver</code>.</li>'
+             '<li><a href="%sdata/lookup-table-files" target="_blank">Lookup files</a> &#8212; in '
+             '<code>uf_release_expected_inputs.csv</code> set the heavy forwarder name and <code>enabled=1</code>.</li>'
+             '<li><a href="%ssaved/searches" target="_blank">Scheduled searches</a> &#8212; enable the '
+             '<code>uf_release - Activate / Build / Prune</code> searches on one search stack only.</li>'
+             '</ol><p>Leave the data inputs disabled on the search tier.</p></html></panel>' % (m, m, m, m, m),
+             '<panel><title>2. Heavy forwarder: configure inputs</title><html>'
+             '<p>Open this page <b>on the designated heavy forwarder</b>; the links configure the instance you are '
+             'signed in to. Each input ships disabled.</p><ul>%s</ul>'
+             '<p><a href="%sdatainputstats" target="_blank">All data inputs</a></p>'
+             '<p>Proxy and certificate settings are not in the input form. Put them in '
+             '<code>local/release_inventory.conf</code> on the heavy forwarder (runbook, section 2). If Splunk Web is '
+             'off there, enable the inputs in <code>local/inputs.conf</code> with <code>disabled = 0</code>.</p>'
+             '</html></panel>' % (inputs, m)) +
+         row(table("Inputs on this instance (click a row to open its configuration)",
+                   rest + ' | eval state=if(disabled=1 OR disabled="true", "disabled", "enabled") '
+                   '| rename title AS input | table scheme input state index interval proxy_profile',
+                   fmts=[cmap("state", {"disabled": N})], count=10,
+                   drill='<drilldown><link target="_blank">/manager/%s/data/inputs/$row.scheme|u$</link></drilldown>' % APP)) +
+         row(table("Last run per source, and what to do",
+                   '`uf_release_index` sourcetype="splunk:release:health" record_type="run" earliest=-7d '
+                   '| stats latest(status) AS last_status latest(error_code) AS last_error latest(http_status) AS http_status '
+                   'max(_time) AS last_attempt BY collector_id source_id '
+                   '| eval last_error=nullif(last_error, "null") | eval what_to_do=' + advice + ' '
+                   '| convert timeformat="%Y-%m-%d %H:%M" ctime(last_attempt) '
+                   '| table source_id collector_id last_status last_error http_status last_attempt what_to_do',
+                   fmts=[cmap("last_status", RUN)], count=10)))
+
+
 NAV = '''<nav search_view="search">
   <view name="uf_overview" default="true" />
   <view name="uf_compliance" />
   <view name="uf_releases" />
   <view name="uf_advisories" />
   <view name="uf_collector_health" />
+  <view name="uf_setup" />
   <collection label="Reports">
     <saved name="uf_release - Compliance report" />
     <saved name="uf_release - Advisory matches detail" />
@@ -311,10 +384,11 @@ def main():
     releases()
     advisories()
     health()
+    setup()
     xml.dom.minidom.parseString(NAV)
     with open(os.path.join(UI, "nav", "default.xml"), "w", encoding="utf-8") as fh:
         fh.write(NAV)
-    print("wrote 5 views and nav")
+    print("wrote 6 views and nav")
 
 
 if __name__ == "__main__":

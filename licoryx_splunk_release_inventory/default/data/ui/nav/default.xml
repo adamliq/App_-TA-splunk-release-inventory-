@@ -4,6 +4,7 @@
   <view name="uf_releases" />
   <view name="uf_advisories" />
   <view name="uf_collector_health" />
+  <view name="uf_setup" />
   <collection label="Reports">
     <saved name="uf_release - Compliance report" />
     <saved name="uf_release - Advisory matches detail" />

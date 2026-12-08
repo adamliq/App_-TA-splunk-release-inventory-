@@ -96,6 +96,8 @@ Logs go to `$SPLUNK_HOME/var/log/splunk/ta_splunk_release_inventory.log`, which 
 Calendar timezone: `uf_today` uses the search owner's timezone. Set the writer and report accounts to the documented calendar timezone (UTC by default). Support warnings default to 90, 60 and 30 days (`uf_support_warn_days_1..3`).
 
 ### Dashboards
+The **Setup** page links to every configuration screen named in sections 1 and 2 and explains the last error per source. Its input links act on the instance you are signed in to, so open it on the heavy forwarder to configure the inputs.
+
 The app opens on **Overview**. **Compliance** filters the per-forwarder report; **Releases and support** shows the newest patch per branch for a chosen platform; **Security advisories** holds the review queue; **Collector health** is the first place to look when a tile turns red. All panels are read-only and use the same inventory macro as the reports, so they show the synthetic fixture until `uf_installed_inventory` is pointed at a verified source.
 
 ## 5. Rollback
