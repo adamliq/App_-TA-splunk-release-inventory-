@@ -1,0 +1,10 @@
+table,heading,file,rows,columns,notes
+1,Splunk Enterprise / Splunk Analytics for Hadoop / Splunk Light*,01_splunk_enterprise.csv,31,6,6
+2,Splunk Universal Forwarder,02_splunk_universal_forwarder_6x.csv,7,4,0
+3,Splunk Universal Forwarder,03_splunk_universal_forwarder_7x_to_10x.csv,16,6,4
+4,Splunk Data Fabric Search,04_splunk_data_fabric_search.csv,2,4,0
+5,Splunk Data Stream Processor,05_splunk_data_stream_processor.csv,5,4,1
+6,Splunk Enterprise Security,06_splunk_enterprise_security.csv,24,4,2
+7,Splunk User Behavioral Analytics,07_splunk_user_behavioral_analytics.csv,8,4,1
+8,Splunk SOAR,08_splunk_soar.csv,28,4,0
+9,Splunk IT Service Intelligence,09_splunk_it_service_intelligence.csv,25,4,1

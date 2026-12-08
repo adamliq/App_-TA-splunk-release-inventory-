@@ -1,0 +1,2 @@
+**The End of Support Date for Splunk IT Service Intelligence 4.0 has been extended to January 19 2021 due to the global impact of COVID-19.
+Last Updated: November 2026

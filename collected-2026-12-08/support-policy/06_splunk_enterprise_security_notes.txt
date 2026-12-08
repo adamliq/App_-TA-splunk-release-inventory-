@@ -1,0 +1,2 @@
+**The End of Support Date for Splunk Enterprise Security 5.1 has been extended to October 31 2020 due to the global impact of COVID-19.
+***The End Of Support Date for Splunk Enterprise Security 7.3 has been extended to Feb 28 2026 to allow additional time for planning upgrades to Splunk Enterprise Security 8.x

@@ -1,0 +1,6 @@
+*Splunk Light EOL applies only for 6.0 - 7.3 The last minor version released and corresponding End of Support Date for Splunk Light is Version 7.3
+**A Limited Support phase was provided for Splunk Enterprise 6.6 and 7.0 from the End of Support date through January 31, 2020. All Splunk Enterprise 6.x and 7.0 versions are now End of Support. The End of Support Date for Splunk Enterprise and Splunk Light 7.1 has been extended to October 31 2020 due to the global impact of COVID-19.
+***The End of Support Date for Splunk Enterprise 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.
+****A Limited Support phase is being provided for Splunk Enterprise 7.3 from the End of Support date through Oct 22, 2021
+*****The End of Support Date for Splunk Enterprise 8.1 has been extended to April 19 2023.
+******The End of Support Date for Splunk Enterprise 8.2 has been extended to September 30, 2023.
