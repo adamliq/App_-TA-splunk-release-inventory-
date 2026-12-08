@@ -1,0 +1,1 @@
+*End of Support Date for Splunk User Behavior Analytics is January 31, 2027.

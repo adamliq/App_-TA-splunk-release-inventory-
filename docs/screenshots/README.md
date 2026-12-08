@@ -24,3 +24,7 @@ Captured from a throwaway single-instance trial container with the final 1.0.0 p
 | `24-dashboard-collector-health.png` | **Collector health** dashboard: sources, active generations, alerts, recent runs (shows the CDN `access_denied` refusals on `current`) |
 
 Dashboards 20–24 were captured on 2026-12-07 UTC from the same instance.
+
+| File | Shows |
+|---|---|
+| `25-dashboard-setup.png` | **Setup** page (2026-12-08, app `licoryx_splunk_release_inventory`): configuration links, inputs on the instance, last run per source with the action for each error |

@@ -1,0 +1,122 @@
+<form version="1.1" theme="light">
+  <label>Setup</label>
+  <description>Where to configure the app. One package serves both tiers: the search tier needs the index, roles and scheduled searches; the one designated heavy forwarder needs the four data inputs.</description>
+  <row>
+    <panel>
+      <title>1. Search tier</title>
+      <html>
+        <ol>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/indexes" target="_blank">Indexes</a>
+             — create 
+            <code>splunk_release_inventory</code>
+            , or point the 
+            <code>uf_release_index</code>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/macros" target="_blank">macro</a>
+             at your index.
+          </li>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/authorization/roles" target="_blank">Roles</a>
+             — create 
+            <code>uf_release_writer</code>
+             (owns the writer searches) and 
+            <code>uf_release_approver</code>
+            .
+          </li>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/lookup-table-files" target="_blank">Lookup files</a>
+             — in 
+            <code>uf_release_expected_inputs.csv</code>
+             set the heavy forwarder name and 
+            <code>enabled=1</code>
+            .
+          </li>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/saved/searches" target="_blank">Scheduled searches</a>
+             — enable the 
+            <code>uf_release - Activate / Build / Prune</code>
+             searches on one search stack only.
+          </li>
+        </ol>
+        <p>Leave the data inputs disabled on the search tier.</p>
+      </html>
+    </panel>
+    <panel>
+      <title>2. Heavy forwarder: configure inputs</title>
+      <html>
+        <p>
+          Open this page 
+          <b>on the designated heavy forwarder</b>
+          ; the links configure the instance you are signed in to. Each input ships disabled.
+        </p>
+        <ul>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/inputs/splunk_current_releases" target="_blank">Current releases</a>
+             — the newest forwarder on the download page
+          </li>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/inputs/splunk_previous_releases" target="_blank">Previous releases</a>
+             — every older forwarder package
+          </li>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/inputs/splunk_product_lifecycle" target="_blank">Product lifecycle</a>
+             — vendor support dates per branch
+          </li>
+          <li>
+            <a href="../../manager/licoryx_splunk_release_inventory/data/inputs/splunk_security_advisories" target="_blank">Security advisories</a>
+             — vendor security bulletins
+          </li>
+        </ul>
+        <p>
+          <a href="../../manager/licoryx_splunk_release_inventory/datainputstats" target="_blank">All data inputs</a>
+        </p>
+        <p>
+          Proxy and certificate settings are not in the input form. Put them in 
+          <code>local/release_inventory.conf</code>
+           on the heavy forwarder (runbook, section 2). If Splunk Web is off there, enable the inputs in 
+          <code>local/inputs.conf</code>
+           with 
+          <code>disabled = 0</code>
+          .
+        </p>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Inputs on this instance (click a row to open its configuration)</title>
+        <search>
+          <query><![CDATA[| rest splunk_server=local count=0 /servicesNS/-/licoryx_splunk_release_inventory/data/inputs/splunk_current_releases | eval scheme="splunk_current_releases" | append [ | rest splunk_server=local count=0 /servicesNS/-/licoryx_splunk_release_inventory/data/inputs/splunk_previous_releases | eval scheme="splunk_previous_releases" | append [ | rest splunk_server=local count=0 /servicesNS/-/licoryx_splunk_release_inventory/data/inputs/splunk_product_lifecycle | eval scheme="splunk_product_lifecycle" | append [ | rest splunk_server=local count=0 /servicesNS/-/licoryx_splunk_release_inventory/data/inputs/splunk_security_advisories | eval scheme="splunk_security_advisories" ] ] ] | eval state=if(disabled=1 OR disabled="true", "disabled", "enabled") | rename title AS input | table scheme input state index interval proxy_profile]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">cell</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="state">
+          <colorPalette type="map">{"disabled":#C2C2C2}</colorPalette>
+        </format>
+        <drilldown>
+          <link target="_blank">/manager/licoryx_splunk_release_inventory/data/inputs/$row.scheme|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Last run per source, and what to do</title>
+        <search>
+          <query><![CDATA[`uf_release_index` sourcetype="splunk:release:health" record_type="run" earliest=-7d | stats latest(status) AS last_status latest(error_code) AS last_error latest(http_status) AS http_status max(_time) AS last_attempt BY collector_id source_id | eval last_error=nullif(last_error, "null") | eval what_to_do=case(last_error=="access_denied", "The vendor website refused the request (HTTP 403). Nothing is wrong with the input settings. The last good data is kept and the next interval retries. If it never succeeds from this network, raise it with your proxy team or Splunk Support.", last_error=="proxy_access_denied", "Your proxy refused the connection. Ask the proxy team to allow www.splunk.com and advisory.splunk.com for this heavy forwarder.", last_error=="proxy_auth_required", "The proxy rejected the stored credential. Check the proxy profile and its password.", last_error=="proxy_config_invalid", "The proxy profile is incomplete. Check local/release_inventory.conf.", last_error=="tls_verification_failed", "The certificate could not be verified. Point ca_bundle at your inspection root certificate. Never disable verification.", last_error=="timeout", "The site did not answer in time. The next interval retries.", last_error=="network_error", "The connection failed. Check DNS, routing and the proxy profile.", last_error=="rate_limited", "The site asked the collector to slow down. The next interval retries.", last_error=="server_error", "The site returned a server error. The next interval retries.", last_error=="login_page_detected", "A sign-in or interstitial page was served instead of the data. Check the proxy.", last_error=="config_invalid", "The input or release_inventory.conf settings are invalid. Open the input and correct them.", last_error=="response_too_large", "Raise max_response_bytes on that input.", isnull(last_error) AND in(last_status, "success", "unchanged"), "Healthy. Nothing to do.", true(), "See the runbook, section 6 (Recovery).") | convert timeformat="%Y-%m-%d %H:%M" ctime(last_attempt) | table source_id collector_id last_status last_error http_status last_attempt what_to_do]]></query>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+        <format type="color" field="last_status">
+          <colorPalette type="map">{"partial":#FBB315,"failed":#DC3C3D,"skipped":#C2C2C2}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

@@ -1,0 +1,929 @@
+[
+ {
+  "product": "splunkforwarder",
+  "branch": "6.0",
+  "version_label_raw": "6.0",
+  "ga_date": "2013-10-01",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2019-10-22",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.0",
+    "Oct 1 2013",
+    "Oct 22 2019",
+    "Oct 22 2019"
+   ],
+   "footnotes": []
+  },
+  "p3_only": false,
+  "record_id": "867842a9aea357c8f22f1b5007c9a0e8e58228917015d5f447a74cad7b93fc17"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "6.1",
+  "version_label_raw": "6.1",
+  "ga_date": "2014-05-06",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2019-10-22",
+  "exceptions": [],
+  "date_formats": [
+   "%B %d %Y",
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.1",
+    "May 6 2014",
+    "Oct 22 2019",
+    "Oct 22 2019"
+   ],
+   "footnotes": []
+  },
+  "p3_only": false,
+  "record_id": "1536eb90344fea8d4eee44d9dafa6d0d297f727a7d74b95f1a17cf4957a38c8d"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "6.2",
+  "version_label_raw": "6.2",
+  "ga_date": "2014-10-07",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2019-10-22",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.2",
+    "Oct 7 2014",
+    "Oct 22 2019",
+    "Oct 22 2019"
+   ],
+   "footnotes": []
+  },
+  "p3_only": false,
+  "record_id": "bbe75eb49ec25a3a9870f6d355c848247f5f0b6516320ee9fb1ae83f36b196d7"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "6.3",
+  "version_label_raw": "6.3",
+  "ga_date": "2015-09-22",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2021-06-04",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.3",
+    "Sep 22 2015",
+    "Oct 22 2019",
+    "Jun 4 2021"
+   ],
+   "footnotes": []
+  },
+  "p3_only": true,
+  "record_id": "9ad5b24e7f67755009263e159100863187f3febe3c1fe990d56fff6c24edd6a8"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "6.4",
+  "version_label_raw": "6.4",
+  "ga_date": "2016-04-05",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2021-06-04",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.4",
+    "Apr 5 2016",
+    "Oct 22 2019",
+    "Jun 4 2021"
+   ],
+   "footnotes": []
+  },
+  "p3_only": true,
+  "record_id": "eeffde5bd4af163300ceadb89e963f8b56e61d015c0a51d1daed9e057ba1d5d8"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "6.5",
+  "version_label_raw": "6.5",
+  "ga_date": "2016-09-27",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2021-06-04",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.5",
+    "Sep 27 2016",
+    "Oct 22 2019",
+    "Jun 4 2021"
+   ],
+   "footnotes": []
+  },
+  "p3_only": true,
+  "record_id": "800609c8fbf220a07f2043ac051b95b3af96ba313e8e3fc6a44ca5f3fb6cc120"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "6.6",
+  "version_label_raw": "6.6",
+  "ga_date": "2017-05-02",
+  "normal_support_end": "2019-10-22",
+  "final_support_end": "2021-06-04",
+  "exceptions": [],
+  "date_formats": [
+   "%B %d %Y",
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of P3 Support Date"
+   ],
+   "row_cells": [
+    "6.6",
+    "May 2 2017",
+    "Oct 22 2019",
+    "Jun 4 2021"
+   ],
+   "footnotes": []
+  },
+  "p3_only": true,
+  "record_id": "4eedac867bd7289d8d9d5c73f5431089030a36642552b6030a5ff2e4d1b0a44c"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "7.0",
+  "version_label_raw": "7.0",
+  "ga_date": "2017-09-26",
+  "normal_support_end": "2019-09-26",
+  "final_support_end": "2022-09-26",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "7.0",
+    "Sep 26 2017",
+    "Sep 26 2019",
+    "24 Months",
+    "Sep 26 2022",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "1737c98d54f70ca74515240a0d5071fa48355d62dcccc9f33c074f771d69d553"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "7.1",
+  "version_label_raw": "7.1",
+  "ga_date": "2018-04-24",
+  "normal_support_end": "2020-04-24",
+  "final_support_end": "2023-04-24",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "7.1",
+    "Apr 24 2018",
+    "Apr 24 2020",
+    "24 Months",
+    "Apr 24 2023",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "b69892cd88ff1fa6ab5c7e7a9c9b89836969093f1d10482a5db608cc6cc7dff0"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "7.2",
+  "version_label_raw": "7.2*",
+  "ga_date": "2018-10-02",
+  "normal_support_end": "2021-04-30",
+  "final_support_end": "2023-10-02",
+  "exceptions": [
+   {
+    "field": "version",
+    "raw": "7.2*"
+   }
+  ],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "7.2*",
+    "Oct 2 2018",
+    "Apr 30 2021",
+    "24 Months",
+    "Oct 2 2023",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "exception_notes": [
+   "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+   "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+   "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+   "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+  ],
+  "p3_only": true,
+  "record_id": "0a566eb5a319fc0d8a7af85a97de72e03c4adc6dcda46d402cb5fba4ac8fef92"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "7.3",
+  "version_label_raw": "7.3**",
+  "ga_date": "2019-06-04",
+  "normal_support_end": "2021-10-22",
+  "final_support_end": "2024-06-04",
+  "exceptions": [
+   {
+    "field": "version",
+    "raw": "7.3**"
+   }
+  ],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "7.3**",
+    "Jun 4 2019",
+    "Oct 22 2021",
+    "24 Months",
+    "Jun 4 2024",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "exception_notes": [
+   "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+   "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+   "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+   "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+  ],
+  "p3_only": true,
+  "record_id": "de94a8cdcd0a810a26e085bb7b4b7c622e37eef635df83e3fe9ea0188b45de87"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "8.0",
+  "version_label_raw": "8.0",
+  "ga_date": "2019-10-22",
+  "normal_support_end": "2021-10-22",
+  "final_support_end": "2024-10-22",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "8.0",
+    "Oct 22 2019",
+    "Oct 22 2021",
+    "24 Months",
+    "Oct 22 2024",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "a7788e923dbd889a4a3f9a3f16edf14b8dbdcef5bf7b76a1f1d2ab3fc3291690"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "8.1",
+  "version_label_raw": "8.1***",
+  "ga_date": "2020-10-19",
+  "normal_support_end": "2023-04-19",
+  "final_support_end": "2025-10-22",
+  "exceptions": [
+   {
+    "field": "version",
+    "raw": "8.1***"
+   }
+  ],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "8.1***",
+    "Oct 19 2020",
+    "Apr 19 2023",
+    "24 Months",
+    "Oct 22 2025",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "exception_notes": [
+   "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+   "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+   "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+   "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+  ],
+  "p3_only": true,
+  "record_id": "a0d4603107b6f8a35e39009e514a412ebf349e330af51cb1e5d7dfee88e7cbca"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "8.2",
+  "version_label_raw": "8.2****",
+  "ga_date": "2021-05-12",
+  "normal_support_end": "2023-09-30",
+  "final_support_end": "2026-05-12",
+  "exceptions": [
+   {
+    "field": "version",
+    "raw": "8.2****"
+   }
+  ],
+  "date_formats": [
+   "%B %d %Y",
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "8.2****",
+    "May 12 2021",
+    "Sep 30 2023",
+    "24 Months",
+    "May 12 2026",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "exception_notes": [
+   "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+   "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+   "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+   "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+  ],
+  "p3_only": true,
+  "record_id": "89539307079c96537ec6e11885cf672c49d203ac26a14d0b843cd1b2d0657709"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "9.0",
+  "version_label_raw": "9.0",
+  "ga_date": "2022-06-14",
+  "normal_support_end": "2024-06-14",
+  "final_support_end": "2027-06-14",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "9.0",
+    "Jun 14 2022",
+    "Jun 14 2024",
+    "24 Months",
+    "Jun 14 2027",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "9a2df1ab2ba6449dddb9dab189d34706bf97470ce6e69ac03bb20d1b936cc78e"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "9.1",
+  "version_label_raw": "9.1",
+  "ga_date": "2023-06-28",
+  "normal_support_end": "2025-06-28",
+  "final_support_end": "2028-06-28",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "9.1",
+    "Jun 28 2023",
+    "Jun 28 2025",
+    "24 Months",
+    "Jun 28 2028",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "cbe62c29b78f6db208e835b5eb7c92be7c53df05bdb2a683fdcb616e09e982b4"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "9.2",
+  "version_label_raw": "9.2",
+  "ga_date": "2024-01-31",
+  "normal_support_end": "2026-01-31",
+  "final_support_end": "2029-01-31",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "9.2",
+    "Jan 31 2024",
+    "Jan 31 2026",
+    "24 Months",
+    "Jan 31 2029",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "746245920c2678ec0d65f09b6cf4ef82fdf41af3388682052271dce9b1583693"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "9.3",
+  "version_label_raw": "9.3",
+  "ga_date": "2024-07-24",
+  "normal_support_end": "2026-07-24",
+  "final_support_end": "2029-07-24",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "9.3",
+    "Jul 24 2024",
+    "Jul 24 2026",
+    "24 Months",
+    "Jul 24 2029",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "5285f9e5eecb339107772ae7b0ce0f1d69bc6377c089ad6ddc9a741be92f0713"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "9.4",
+  "version_label_raw": "9.4",
+  "ga_date": "2024-12-16",
+  "normal_support_end": "2026-12-16",
+  "final_support_end": "2029-12-16",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "9.4",
+    "Dec 16 2024",
+    "Dec 16 2026",
+    "24 Months",
+    "Dec 16 2029",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "2ab152a9aed5140619605b8f42a49d7e60e016e721538c8601275f64045db3fe"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "10.0",
+  "version_label_raw": "10.0",
+  "ga_date": "2025-07-28",
+  "normal_support_end": "2027-07-28",
+  "final_support_end": "2030-07-28",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "10.0",
+    "Jul 28 2025",
+    "Jul 28 2027",
+    "24 Months",
+    "Jul 28 2030",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "116abe818175e6d8593903de9b17ee536fd94d9b8b621f14929a41d0d7cee1a0"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "10.2",
+  "version_label_raw": "10.2",
+  "ga_date": "2026-01-15",
+  "normal_support_end": "2028-01-15",
+  "final_support_end": "2031-01-15",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "10.2",
+    "Jan 15 2026",
+    "Jan 15 2028",
+    "24 Months",
+    "Jan 15 2031",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "91823ff0d369e0ee5b7ca6844041e651d725528b6b046924c3d68c06bf86bf2c"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "10.4",
+  "version_label_raw": "10.4",
+  "ga_date": "2026-05-18",
+  "normal_support_end": "2028-05-18",
+  "final_support_end": "2031-05-18",
+  "exceptions": [],
+  "date_formats": [
+   "%B %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "10.4",
+    "May 18 2026",
+    "May 18 2028",
+    "24 Months",
+    "May 18 2031",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "c26382af81b1462b47ed3fa0e5263a338112e33628ba4f5cd4d0fc2ef3b88a14"
+ },
+ {
+  "product": "splunkforwarder",
+  "branch": "10.6",
+  "version_label_raw": "10.6",
+  "ga_date": "2026-09-30",
+  "normal_support_end": "2028-09-30",
+  "final_support_end": "2031-09-30",
+  "exceptions": [],
+  "date_formats": [
+   "%b %d %Y"
+  ],
+  "calendar_timezone": "UTC",
+  "support_scope": "product_branch_only",
+  "evidence": {
+   "table_heading": "Splunk Universal Forwarder",
+   "column_headings": [
+    "Version",
+    "Release Date",
+    "End of Support Date",
+    "End of Full Support Criteria",
+    "End of P3 Support Date",
+    "End of P3 Support Criteria*"
+   ],
+   "row_cells": [
+    "10.6",
+    "Sep 30 2026",
+    "Sep 30 2028",
+    "24 Months",
+    "Sep 30 2031",
+    "36 Months"
+   ],
+   "footnotes": [
+    "*The End of Support Date for Splunk Universal Forwarder 7.2 has been extended to April 30 2021 due to the global impact of COVID-19.",
+    "**The End of Support Date for Splunk Universal Forwarder 7.3 has been extended to Oct 22 2021",
+    "***The End of Support Date for Splunk Universal Forwarder 8.1 has been extended to Apr 19, 2023.",
+    "****The End of Support Date for Splunk Universal Forwarder 8.2 has been extended to September 30, 2023."
+   ]
+  },
+  "p3_only": true,
+  "record_id": "de8801dc76faab234359142b646e50450a6fa9d7b63fe244e8bf0402d6f44d29"
+ }
+]

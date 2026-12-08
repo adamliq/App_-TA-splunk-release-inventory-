@@ -19,6 +19,10 @@ The same package carries both halves. The collector code is therefore present on
 
 Built packages, `SHA256SUMS` and `release-manifest.json` are in [`dist/`](dist/). Builds are reproducible (`SOURCE_DATE_EPOCH`).
 
+## Support-policy tables as CSV
+
+`data/support-policy/` holds every table on the vendor support-policy page as CSV, exactly as published, with `index.csv` and a `_notes.txt` file per table that has footnotes. `python3 tools/support_policy_csv.py --out data/support-policy` refreshes it with one request; a refused or unparseable page leaves the existing files untouched. A daily scheduled task runs this and commits only when a table changed, so the git history of that folder is the change log. This is a reference copy and is not part of the app package.
+
 ## How it works
 
 ```

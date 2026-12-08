@@ -1,0 +1,32 @@
+Version,Release Date,End of Splunk Enterprise Support Date,End of Splunk Enterprise Support Criteria,End of Splunk Cloud Platform Support Date,End of Splunk Cloud Platform Support Criteria
+6.0,Oct 1 2013,Oct 22 2019,Splunk Enterprise 8.0 Release,Oct 22 2019,Splunk Enterprise 8.0 Release
+6.1,May 6 2014,Oct 22 2019,Splunk Enterprise 8.0 Release,Oct 22 2019,Splunk Enterprise 8.0 Release
+6.2,Oct 7 2014,Oct 22 2019,Splunk Enterprise 8.0 Release,Oct 22 2019,Splunk Enterprise 8.0 Release
+6.3,Sep 22 2015,Oct 22 2019,Splunk Enterprise 8.0 Release,Oct 22 2019,Splunk Enterprise 8.0 Release
+6.4,Apr 5 2016,Oct 22 2019,Splunk Enterprise 8.0 Release,Oct 22 2019,Splunk Enterprise 8.0 Release
+6.5,Sep 27 2016,Oct 22 2019,Splunk Enterprise 8.0 Release,Oct 22 2019,Splunk Enterprise 8.0 Release
+6.6**,May 2 2017,Jan 31 2020,Splunk Enterprise 8.0 Release,Jan 31 2020,Splunk Enterprise 8.0 Release
+7.0**,Sep 26 2017,Jan 31 2020,24 Months,Jan 31 2020,12 Months
+7.1**,Apr 24 2018,Oct 31 2020,24 Months,Oct 31 2020,12 Months
+7.2***,Oct 2 2018,Apr 30 2021,24 Months,Apr 30 2021,12 Months
+7.3****,Jun 4 2019,Oct 22 2021,24 Months,Oct 22 2021,12 Months
+8.0,Oct 22 2019,Oct 22 2021,24 Months,Oct 22 2020,12 Months
+8.1*****,Oct 19 2020,Apr 19 2023,24 Months,Apr 19 2023,12 Months
+8.2******,May 12 2021,Sep 30 2023,24 Months,Sep 30 2023,12 Months
+9.0,Jun 14 2022,Jun 14 2024,24 Months,Not Released,Not Released
+9.0.2305,Jul 26 2023,Not Released,Not Released,Jul 26 2024,12 Months
+9.1,Jun 28 2023,Jun 28 2025,24 Months,Not Released,Not Released
+9.1.2312,Mar 25 2024,Not Released,Not Released,Mar 25 2025,12 Months
+9.2,Jan 31 2024,Jan 31 2026,24 Months,Not Released,Not Released
+9.2.2406,Sep 3 2024,Not Released,Not Released,Sep 3 2025,12 Months
+9.3,Jul 24 2024,Jul 24 2026,24 Months,Not Released,Not Released
+9.3.2411,Mar 24 2025,Not Released,Not Released,Mar 24 2026,12 Months
+9.4,Dec 16 2024,Dec 16 2026,24 Months,Not Released,Not Released
+10.0,Jul 28 2025,Jul 28 2027,24 Months,Jul 28 2026,12 Months
+10.1,Oct 28 2025,Not Released,Not Released,Oct 28 2026,12 Months
+10.2,Jan 15 2026,Jan 15 2028,24 Months,Jan 15 2027,12 Months
+10.3,Mar 24 2026,Not Released,Not Released,Mar 24 2027,12 Months
+10.4,May 18 2026,May 18 2028,24 Months,May 18 2027,12 Months
+10.5,Jun 30 2026,Not Released,Not Released,Jun 30 2027,12 Months
+10.6,Sep 30 2026,Sep 30 2028,24 Months,Sep 30 2027,12 Months
+10.7,Oct 27 2026,Not Released,Not Released,Oct 27 2027,12 Months

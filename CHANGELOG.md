@@ -27,6 +27,12 @@
 - `splunk_release_inventory_search` no longer exists. An instance that has it must remove it, then rebuild the KV Store lookups by running the writer searches (the collections belonged to the removed app).
 - Index, sourcetypes and knowledge-object names are unchanged. Collector configuration (`inputs`, `release_inventory`, stored passwords) is readable by admins only.
 
+### Support-policy CSV export
+- `tools/support_policy_csv.py` saves all tables on the support-policy page to `data/support-policy/` as CSV. Output is deterministic and existing files are kept when the page is refused. `collected-2026-12-08/` is a one-off reference copy of all vendor metadata collected that day. Neither is in the app package.
+
+### Setup page
+- New **Setup** page in the navigation. It links to the four data-input configuration screens, the index, roles, lookup files, search macros and scheduled searches, lists the inputs on the current instance with their state (click a row to open its configuration), and shows the last run per source with a plain-language action for each error code, including `access_denied`.
+
 ### Dashboards and navigation
 - Five Simple XML dashboards: Overview (default), Compliance, Releases and support, Security advisories and Collector health, with a Reports menu for the saved searches. They read the same lookups and saved searches as the reports and write nothing.
 - Colour marks exceptions only and every status is also shown as text. A banner states when the installed inventory is the synthetic fixture.

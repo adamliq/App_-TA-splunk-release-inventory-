@@ -82,7 +82,7 @@ def test_dashboards_are_generated_and_consistent(tmp_path):
     cmp = filecmp.dircmp(before, ui)
     assert not cmp.diff_files and not cmp.left_only and not cmp.right_only
     views = filecmp.dircmp(os.path.join(before, "views"), os.path.join(ui, "views"))
-    assert not views.diff_files and len(views.common_files) == 5
+    assert not views.diff_files and len(views.common_files) == 6
 
     script = os.path.join(ROOT, "tools", "check_knowledge.py")
     copy = tmp_path / "app"
@@ -93,3 +93,19 @@ def test_dashboards_are_generated_and_consistent(tmp_path):
     bad = subprocess.run([sys.executable, script], capture_output=True, text=True,
                          env=dict(os.environ, UF_RELEASE_SEARCH_APP=str(copy)))
     assert bad.returncode == 1 and "version=" in bad.stdout and "uf_release - Missing" in bad.stdout
+
+
+def test_support_policy_csv_is_deterministic_and_keeps_files_on_failure(tmp_path):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import support_policy_csv as spc
+    page = os.path.join(ROOT, "tests", "fixtures", "lifecycle", "support_policy.html")
+    out = tmp_path / "out"
+    assert spc.main(["--from-file", page, "--out", str(out)]) == 0
+    first = {f: (out / f).read_bytes() for f in os.listdir(str(out))}
+    assert "index.csv" in first and sum(1 for f in first if f[:2].isdigit() and f.endswith(".csv")) >= 2
+    assert spc.main(["--from-file", page, "--out", str(out)]) == 0
+    assert first == {f: (out / f).read_bytes() for f in os.listdir(str(out))}
+    empty = tmp_path / "empty.html"
+    empty.write_text("<html><body><p>Access Denied</p></body></html>")
+    assert spc.main(["--from-file", str(empty), "--out", str(out)]) == 3
+    assert first == {f: (out / f).read_bytes() for f in os.listdir(str(out))}
