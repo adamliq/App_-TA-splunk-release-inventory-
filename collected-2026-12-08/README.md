@@ -15,7 +15,7 @@ reference copy for people to read. It is **not** part of the app package and is 
 | `advisory_reviews.csv` | Bulletin items the parser could not decide and a person must review | bulletin pages |
 | `advisories.json`, `latest.json` | The same data with full detail | |
 
-`support-policy/` holds **all nine tables** from the support-policy page as CSV, exactly as published (original column
+`../data/support-policy/` holds **all nine tables** from the support-policy page as CSV, exactly as published (original column
 headings and date text), one file per table, with `index.csv` listing them and a `_notes.txt` file for any footnotes.
 The app itself reads only the two Universal Forwarder tables.
 
