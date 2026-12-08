@@ -1,1 +1,11 @@
 advisory_id,review_reason,branch,original_text,review_detail
+SVD-2026-0506,platform_ambiguous,9.4,Splunk Universal Forwarder | 9.4.0 to 9.4.10,"body mentions linux,macos,windows but the row states no platform"
+SVD-2025-0608,container_image,9.4,splunk/universalforwarder | 9.4.1,
+SVD-2025-0608,container_image,9.3,splunk/universalforwarder | 9.3.0 to 9.3.3,
+SVD-2025-0608,container_image,9.2,splunk/universalforwarder | 9.2.0 to 9.2.5,
+SVD-2025-0608,container_image,9.1,splunk/universalforwarder | 9.1.0 to 9.1.8,
+SVD-2025-0402,container_image,9.4,splunk/universalforwarder | 9.4.0,
+SVD-2025-0402,container_image,9.3,splunk/universalforwarder | 9.3.0 to 9.3.2,
+SVD-2025-0402,container_image,9.2,splunk/universalforwarder | 9.2.0 to 9.2.4,
+SVD-2025-0402,container_image,9.1,splunk/universalforwarder | 9.1.0 to 9.1.7,
+SVD-2022-0804,uf_mentioned_without_affected_table,,August Third Party Package updates in Splunk Enterprise and Universal Forwarders,

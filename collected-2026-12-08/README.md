@@ -21,5 +21,4 @@ The app itself reads only the two Universal Forwarder tables.
 
 Package links were recorded, never followed: no installer was downloaded.
 
-**Status: advisory files are partial.** The advisory index lists 340 bulletins; the bulletin pages are still being
-fetched, so the three `advisory_*` files cover only the newest ones so far.
+All 340 bulletins listed in the advisory index were fetched (one request each) and parsed with no errors.
